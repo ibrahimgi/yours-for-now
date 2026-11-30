@@ -9,7 +9,8 @@ Working prototype for COMS W4170 User Interface Design, Fall 2026, Team 15: Tian
 | Open the code in StackBlitz | https://stackblitz.com/github/ibrahimgi/yours-for-now |
 | Working preview (StackBlitz) | https://stackblitz.com/github/ibrahimgi/yours-for-now?view=preview |
 | Always-on copy (Vercel) | https://yours-for-now.vercel.app |
-| Figma (hi-fi mockups, lo-fi, accessibility) | https://www.figma.com/design/72k1mlv5OE2cpNu1UBD9D7 |
+| Figma (final design: foundations, components, flows, references, prototype) | https://www.figma.com/design/V7vTsGc52mVw6H7kDFZIVt |
+| Figma (Checkpoint 4 lo-fi and first hi-fi, archived) | https://www.figma.com/design/72k1mlv5OE2cpNu1UBD9D7 |
 
 ## How to open and run it
 
@@ -32,10 +33,10 @@ No keys or `.env` file are needed. The app connects to our Supabase database wit
 
 The demo has no sign-in. Use the **Viewing as** menu at the top of the phone to switch between people.
 
-1. As **Maya** (99 Claremont), tap **Projector** under Popular near you.
-2. Change the dates and the budget and watch the owner count update. Try typing "costume" to see an item we don't lend, or pick "Free only" to see the no-match message.
-3. Tap **Send to 3 owners**. The 3 closest owners who are free and fit the budget are asked.
-4. Tap **Answer as Sam** (or pick Sam from the menu). Pick one or more pickup times and tap **Yes, I can lend it**.
+1. As **Maya** (99 Claremont), tap the **Projector** tag under Lendable near you.
+2. Change the pick-up and return times, or step the budget up and down, and watch the owner count update. Try typing "costume" to see an item we don't lend, or step the budget down to Free to see the no-match message.
+3. Tap **Ask the 3 closest**. The 3 closest owners who are free and fit the budget are asked, and they appear on the radar.
+4. Tap **Answer as Sam** (or pick Sam from the menu). Pick one or more pickup times and tap **Yes, lend it**.
 5. Switch back to **Maya**. The offer is already there, with no refresh. Pick a time and accept it.
 
 Other things to try: have all 3 owners say **No**, and the app asks the next closest owner by itself. Cancel a request. Use **Not this week** as an owner, which pauses that item for 7 days. **Reset the demo data** (left side on a computer, below the phone on a phone) closes every open request.
@@ -52,7 +53,7 @@ The three core screens from our Figma prototype, plus Home and the owner's inbox
 | Requests for you (owner inbox) | 10 | Requests waiting for your answer, with the deadline, and earlier ones with their result |
 | Owner request | 10 | Dates, distance, your price, their note, pickup times. Yes, No, Not this week. Shows the result once answered |
 
-**States on every core screen.** Loading (skeletons and spinners), empty, saving ("Sending…", "Accepting…"), success, failure with a plain-language message and Try again, closed or expired, and a live-connection indicator ("Live", "Reconnecting…"). If the live connection drops, the screen checks for changes every 10 seconds instead.
+**States on every core screen.** Loading (skeletons shaped like the real content), empty, saving ("Sending…", "Accepting…"), success, failure with a plain-language message and Try again, closed or expired, and a live-connection indicator ("Live", "Reconnecting…"). If the live connection drops, the screen checks for changes every 10 seconds instead.
 
 **Not in this build** (designed in Figma): Google sign-in limited to @columbia.edu and @barnard.edu (Screen 1), account setup (2), adding an item (3), confirm and pay (7), pickup and return photos (8, 9), loans (11) and owner settings (12).
 
@@ -82,7 +83,7 @@ To run your own copy: create a Supabase project, run the five files in the SQL e
 - [Supabase](https://supabase.com) (Postgres, row-level security, Realtime) for the backend, with [supabase-js](https://github.com/supabase/supabase-js)
 - [Vercel](https://vercel.com) and [StackBlitz](https://stackblitz.com) for hosting the preview
 - [Figma](https://figma.com) for the mockups
-- [Inter](https://rsms.me/inter/) via Google Fonts
+- [Fraunces](https://fonts.google.com/specimen/Fraunces), [Inter](https://rsms.me/inter/) and [IBM Plex Mono](https://github.com/IBM/plex), self-hosted with Fontsource
 - Claude by Anthropic, to help write and check code, SQL and copy
 
 ## Acknowledgments
@@ -92,7 +93,7 @@ To run your own copy: create a Supabase project, run the five files in the SQL e
 - W3C [WCAG 2.1](https://www.w3.org/TR/WCAG21/) and the [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) for accessible forms, radio groups and live regions
 - [Mobbin](https://mobbin.com) for request-and-offer patterns in marketplace apps
 - Stack Overflow answers on formatting local times for `datetime-local` inputs
-- Item drawings are our own simple line icons. No outside images.
+- Item drawings are ink illustrations made for this project in Figma (public/items), with simple line icons as a fallback. No outside images.
 - Course materials from COMS W4170 (Class 02 HTML and CSS workshop, and the StackBlitz states pattern from Individual Assignment 3)
 
 ## Team
