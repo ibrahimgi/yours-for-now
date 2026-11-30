@@ -154,7 +154,7 @@ export default function Waiting({ me, requestId, go, switchTo }) {
   return (
     <Screen
       title={title}
-      eyebrow={`${kindLabel} · ${range(request.starts_at, request.ends_at)}`}
+      eyebrow={`${kindLabel}, ${range(request.starts_at, request.ends_at)}`}
       onBack={() => go('home')}
       backLabel="Home"
       right={live2 ? <LiveStatus status={live} /> : null}
@@ -224,7 +224,7 @@ export default function Waiting({ me, requestId, go, switchTo }) {
                       </span>
                     }
                     title={named ? a.people.first_name : `Owner ${a.owner_number}`}
-                    subtitle={<>{a.walk_min} min walk · {totalLabel(a)}{status === 'waiting' && <> · <span className="whitespace-nowrap">by {time(a.expires_at)}</span></>}</>}
+                    subtitle={<>{a.walk_min} min walk, {totalLabel(a)}{status === 'waiting' && <>, <span className="whitespace-nowrap">by {time(a.expires_at)}</span></>}</>}
                     trailing={<StatusBadge status={status} />}
                   />
                 </li>
@@ -286,8 +286,8 @@ function YoursCard({ request, accepted, go }) {
       <Card className="p-4">
         <Row
           leading={<ItemArt kind={request.kind} size={52} />}
-          title={`${day(request.pickup_at)} · ${time(request.pickup_at)}`}
-          subtitle={`Pick up outside ${BUILDINGS[accepted.people.building_id]} · ${accepted.walk_min} min walk`}
+          title={`${day(request.pickup_at)}, ${time(request.pickup_at)}`}
+          subtitle={`Pick up outside ${BUILDINGS[accepted.people.building_id]}, a ${accepted.walk_min} min walk`}
         />
         <Separator className="my-3.5" />
         <dl className="flex flex-col gap-2 text-sm">
@@ -313,7 +313,7 @@ function OfferCard({ ask, request, onAccept, saving, error }) {
         <div className="min-w-0 flex-1">
           <p className="mb-0.5 text-xs font-semibold text-primary">{name} said yes</p>
           <h3 id={`offer-${ask.id}`} className="line-clamp-2 text-[17px] leading-tight font-semibold tracking-[-0.01em]">{ask.items.name}</h3>
-          <p className="flex items-center gap-1 text-[13px] text-muted-foreground"><Footprints className="size-3.5" /> {BUILDINGS[ask.people.building_id]} · {ask.walk_min} min walk</p>
+          <p className="flex items-center gap-1 text-[13px] text-muted-foreground"><Footprints className="size-3.5" /> {BUILDINGS[ask.people.building_id]}, {ask.walk_min} min walk</p>
         </div>
         <ItemArt kind={request.kind} size={60} />
       </div>
@@ -375,7 +375,7 @@ function Radar({ asks, now, quiet, me, kind }) {
           const rad = (deg * Math.PI) / 180
           const x = c + Math.cos(rad) * (c - 6) * r
           const y = c + Math.sin(rad) * (c - 6) * r
-          const label = st === 'yes' ? `${a.people.first_name} · yes` : st === 'waiting' ? `${a.walk_min} min · deciding` : st === 'expired' ? 'No answer' : `${a.walk_min} min · passed`
+          const label = st === 'yes' ? `${a.people.first_name} said yes` : st === 'waiting' ? `${a.walk_min} min away, deciding` : st === 'expired' ? 'No answer' : `${a.walk_min} min away, passed`
           return (
             <span key={a.id} className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 animate-pop" style={{ left: x, top: y, animationDelay: `${i * 120}ms` }}>
               <span className="relative">

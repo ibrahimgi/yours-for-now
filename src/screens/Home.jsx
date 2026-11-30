@@ -6,6 +6,7 @@ import { capitalize, range } from '../lib/format'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Banner, ItemArt, ListSkeleton, PersonAvatar, AvatarStack, Row, SectionTitle, StatusBadge } from '@/components/kit'
+import { useNotifications } from './Notifications'
 
 function greeting() {
   const h = new Date().getHours()
@@ -25,6 +26,7 @@ export default function Home({ me, go }) {
   const [need, setNeed] = useState('')
   const [popular, setPopular] = useState({ state: 'loading', rows: [] })
   const [mine, setMine] = useState({ state: 'loading', rows: [] })
+  const notes = useNotifications(me)
 
   const load = useCallback(async () => {
     setPopular((p) => ({ ...p, state: 'loading' }))
@@ -62,9 +64,10 @@ export default function Home({ me, go }) {
           <p className="text-[13px] font-medium text-muted-foreground">{greeting()}</p>
           <h1 tabIndex={-1} className="text-[22px] font-bold leading-tight tracking-[-0.025em]">Hi, {me.name}</h1>
         </div>
-        <span className="flex size-10 items-center justify-center text-foreground" aria-hidden="true">
-          <Bell className="size-[18px]" />
-        </span>
+        <button onClick={() => go('notifications')} aria-label={notes.unread ? `Notifications, ${notes.unread} new` : 'Notifications'} className="relative flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary">
+          <Bell className="size-5" />
+          {notes.unread > 0 && <span className="absolute right-2 top-2 size-2 rounded-full bg-tangerine ring-2 ring-background" />}
+        </button>
       </header>
 
       <div className="relative overflow-hidden rounded-[28px] bg-primary p-5 pb-4 text-white">
@@ -92,13 +95,13 @@ export default function Home({ me, go }) {
         <span className="min-w-0 flex-1">
           <span className="block text-xs font-semibold text-tangerine-ink">GTA 6 is out</span>
           <span className="mt-0.5 block text-[17px] font-bold leading-tight tracking-[-0.02em]">Borrow a PS5 for the weekend</span>
-          <span className="mt-1 block text-[13px] text-muted-foreground">{ps5 ? `${ps5.owners} neighbors have one` : 'GTA 6 already installed'} · from $20 a night</span>
+          <span className="mt-1 block text-[13px] text-muted-foreground">{ps5 ? `${ps5.owners} neighbors have one, from $20 a night` : 'GTA 6 already installed, from $20 a night'}</span>
         </span>
         <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
       </button>
 
       <section aria-labelledby="pop-h">
-        <SectionTitle id="pop-h" action={popular.state === 'ok' && nearby > 0 ? <span className="text-[13px] font-medium text-muted-foreground">{nearby} lenders · 15-min walk</span> : null}>
+        <SectionTitle id="pop-h" action={popular.state === 'ok' && nearby > 0 ? <span className="text-[13px] font-medium text-muted-foreground">{nearby} lenders within 15 min</span> : null}>
           Lendable near you
         </SectionTitle>
         {popular.state === 'loading' && (
@@ -115,7 +118,7 @@ export default function Home({ me, go }) {
           </Card>
         )}
         {popular.state === 'ok' && popular.rows.length > 0 && (
-          <ul className="no-scrollbar -mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2" role="list">
+          <ul className="no-scrollbar -mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-3 pt-1" role="list">
             {popular.rows.slice(0, 8).map((r) => (
               <li key={r.kind} className="snap-start">
                 <button onClick={() => go('new', null, { kind: r.kind })}

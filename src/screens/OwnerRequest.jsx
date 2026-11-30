@@ -126,7 +126,7 @@ export default function OwnerRequest({ me, askId, go, switchTo }) {
   return (
     <Screen
       title={closed && !answered ? 'This ask has closed.' : `Lend your ${k} for ${n === 1 ? 'one night' : `${n} nights`}?`}
-      eyebrow={isOpen ? `New ask · answer by ${time(ask.expires_at)}` : acceptedMe ? 'Accepted' : answered ? 'You answered' : 'Closed'}
+      eyebrow={isOpen ? `New ask, answer by ${time(ask.expires_at)}` : acceptedMe ? 'Accepted' : answered ? 'You answered' : 'Closed'}
       onBack={() => go('inbox')}
       backLabel="Requests"
       right={!isOpen && live !== 'live' && ask.status === 'yes' ? <Badge variant="urgent">Reconnecting…</Badge> : null}
@@ -141,7 +141,7 @@ export default function OwnerRequest({ me, askId, go, switchTo }) {
           {acceptedMe && <Badge className="bg-sun text-[#2b2300]"><Check strokeWidth={3} /> Lent</Badge>}
         </div>
         <p className={cn('relative mt-3 text-[13px]', isOpen || acceptedMe ? 'text-white/80' : 'text-muted-foreground')}>
-          {priceLabel(item)} · {money(item.deposit_cents)} deposit held by us
+          {priceLabel(item)}, with a {money(item.deposit_cents)} deposit held by us
         </p>
       </div>
 

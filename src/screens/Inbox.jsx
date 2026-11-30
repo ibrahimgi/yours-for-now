@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ChevronRight, Clock, Footprints } from 'lucide-react'
+import { Bell, ChevronRight, Clock, Footprints } from 'lucide-react'
 import { supabase, friendlyError } from '../lib/supabase'
 import { useLiveTable, useNow } from '../lib/hooks'
 import { BUILDINGS } from '../lib/personas'
@@ -7,11 +7,13 @@ import { capitalize, kindLabel, range, time, totalLabel } from '../lib/format'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Banner, ItemArt, ListSkeleton, LiveStatus, PersonAvatar, Row, SectionTitle, StatusBadge } from '@/components/kit'
+import { useNotifications } from './Notifications'
 
 // The owner's list of requests. Each one opens Screen 10.
 export default function Inbox({ me, go }) {
   const [data, setData] = useState({ state: 'loading', rows: [] })
   const now = useNow(15000)
+  const notes = useNotifications(me)
 
   const load = useCallback(async () => {
     const { data: rows, error } = await supabase
@@ -47,10 +49,14 @@ export default function Inbox({ me, go }) {
       <header className="flex items-center gap-3">
         <PersonAvatar name={me.name} size={44} />
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-medium text-muted-foreground">{me.name}'s shelf · {BUILDINGS[me.building]}</p>
+          <p className="text-[13px] font-medium text-muted-foreground">{me.name}'s shelf in {BUILDINGS[me.building]}</p>
           <h1 tabIndex={-1} className="text-[22px] font-bold leading-tight tracking-[-0.025em]">Asks for you</h1>
         </div>
         <LiveStatus status={live} />
+        <button onClick={() => go('notifications')} aria-label={notes.unread ? `Notifications, ${notes.unread} new` : 'Notifications'} className="relative flex size-10 items-center justify-center rounded-full transition-colors hover:bg-secondary">
+          <Bell className="size-5" />
+          {notes.unread > 0 && <span className="absolute right-2 top-2 size-2 rounded-full bg-tangerine ring-2 ring-background" />}
+        </button>
       </header>
 
       <dl className="grid grid-cols-3 divide-x divide-border">
@@ -87,7 +93,7 @@ export default function Inbox({ me, go }) {
                       className="relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl bg-card p-3.5 text-left shadow-card transition-shadow hover:shadow-float animate-rise">
                       <ItemArt kind={a.items?.kind} size={56} />
                       <span className="flex min-w-0 flex-1 flex-col gap-1">
-                        <span className="text-xs font-semibold text-tangerine-ink">New ask · reply by {time(a.expires_at)}</span>
+                        <span className="text-xs font-semibold text-tangerine-ink">New ask, reply by {time(a.expires_at)}</span>
                         <span className="text-[15px] font-semibold leading-tight tracking-[-0.01em]">Can you lend your {kindLabel(a.items?.kind)}?</span>
                         <span className="flex items-center gap-2 text-[13px] text-muted-foreground">
                           <span className="flex items-center gap-1"><Footprints className="size-3.5" />{a.walk_min} min</span>

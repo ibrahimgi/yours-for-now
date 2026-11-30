@@ -222,6 +222,13 @@ const RPC = {
     for (const x of db.asks) if (x.request_id === r.id && x.status === 'waiting') { x.status = 'closed'; emit('asks', x) }
     touch('requests', r)
   },
+  set_building({ p_person, p_building }) {
+    if (!['cl', 'jj', 'sz'].includes(p_building)) fail('Pick one of the listed buildings')
+    const p = person(p_person)
+    if (!p) fail('Unknown person')
+    p.building_id = p_building
+    save()
+  },
   demo_reset() {
     db = fresh()
     save()

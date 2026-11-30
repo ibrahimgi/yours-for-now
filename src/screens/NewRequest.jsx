@@ -230,9 +230,10 @@ export default function NewRequest({ me, initialKind, go }) {
             placeholder="Needs HDMI. For a club movie night."
             className="mt-1.5 border-0 bg-secondary shadow-none"
             aria-describedby="note-count" aria-invalid={note.length > 140 ? true : undefined} />
-          <p id="note-count" className={cn('mt-2 flex items-center gap-1.5 text-xs text-muted-foreground', note.length > 140 && 'text-destructive')}>
-            <Lock className="size-3.5" /> <span className="num">{note.length}/140</span> · owners see this and your building, never your name
-          </p>
+          <div id="note-count" className="mt-2.5 flex items-start justify-between gap-4 text-xs leading-relaxed text-muted-foreground">
+            <p className="flex items-start gap-1.5"><Lock className="mt-[3px] size-3.5 shrink-0" />Owners see this note and your building. They never see your name.</p>
+            <span className={cn('num shrink-0 pt-px', note.length > 140 && 'font-semibold text-destructive')}>{note.length}/140</span>
+          </div>
         </Card>
 
         {send.state === 'error' && <Banner title="Your ask wasn't sent.">{send.error} Nothing was lost.</Banner>}
@@ -279,13 +280,15 @@ function OwnerCount({ check, kind, budgetCents, onRetry }) {
       </div>
     )
   return (
-    <div className={cn(box, 'bg-aqua-soft text-accent-foreground')} aria-live="polite">
-      <AvatarStack names={Array.from({ length: Math.min(check.owners, 3) }, (_, i) => `${kind}-owner-${i}`)} total={check.owners} size={30} max={3} />
-      <span className="flex min-w-0 flex-col">
-        <strong className="text-[15px] font-semibold text-foreground">
-          {check.owners} owner{check.owners === 1 ? '' : 's'} fit{check.owners === 1 ? 's' : ''} this
+    <div className={cn(box, 'gap-3.5 bg-secondary')} aria-live="polite">
+      <AvatarStack names={Array.from({ length: Math.min(check.owners, 3) }, (_, i) => `${kind}-owner-${i}`)} total={check.owners} size={32} max={3} />
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <strong className="text-base font-semibold leading-tight text-foreground">
+          {check.owners} {check.owners === 1 ? 'owner fits' : 'owners fit'}
         </strong>
-        <span className="flex items-center gap-1"><Footprints className="size-3.5 shrink-0" /> Within {aMinute(check.max_walk)} walk{budgetCents === null ? '' : budgetCents === 0 ? ', free only' : `, all within ${money(budgetCents)}`}</span>
+        <span className="text-[13px] leading-snug text-muted-foreground">
+          {budgetCents === null ? `All within ${check.max_walk} min walk` : budgetCents === 0 ? `Free, within ${check.max_walk} min walk` : `Up to ${money(budgetCents)}, within ${check.max_walk} min walk`}
+        </span>
       </span>
     </div>
   )
