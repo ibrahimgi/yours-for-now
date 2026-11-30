@@ -20,9 +20,10 @@ const BUDGETS = [
   { label: 'Any price', short: 'Any', value: 'any' },
 ]
 
+// Tonight at 7 when there's still time to ask (before 5 pm), otherwise tomorrow at 7. Back by noon the next day.
 function defaultTimes() {
   const s = new Date()
-  s.setDate(s.getDate() + 1)
+  if (s.getHours() >= 17) s.setDate(s.getDate() + 1)
   s.setHours(19, 0, 0, 0)
   const e = new Date(s)
   e.setDate(e.getDate() + 1)
