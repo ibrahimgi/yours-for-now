@@ -27,13 +27,13 @@ npm run dev        # then open the address it prints, usually http://localhost:5
 
 No keys or `.env` file are needed. The app connects to our Supabase database with a publishable key that can only read data and call our checked functions (see "How the backend works").
 
-**Offline demo.** Add `?offline=1` to the address (for example `http://localhost:5173/?offline=1`) to run the same rules in your browser with no database. The app also switches to this mode by itself, with a yellow notice, if the live database doesn't answer within 4 seconds. Free Supabase projects pause after a week without visits, so this keeps the demo working.
+**Offline demo.** Add `?offline=1` to the address (for example `http://localhost:5173/?offline=1`) to run the same rules in your browser with no database. The app also switches to this mode by itself, with an Offline demo badge, if the live database doesn't answer within 4 seconds. Free Supabase projects pause after a week without visits, so this keeps the demo working.
 
 ## Try the main path
 
-The demo has no sign-in. Use the **Viewing as** menu at the top of the phone to switch between people.
+The demo has no sign-in. Use the **Viewing as** menu beside the phone (at the top on a phone) to switch between people. Each step of the main path beside the phone also has a button that takes you to the right person.
 
-1. As **Maya** (99 Claremont), tap the **Projector** tag under Lendable near you.
+1. As **Maya** (99 Claremont), tap the **Projector** card under Lendable near you.
 2. Change the pick-up and return times, or step the budget up and down, and watch the owner count update. Try typing "costume" to see an item we don't lend, or step the budget down to Free to see the no-match message.
 3. Tap **Ask the 3 closest**. The 3 closest owners who are free and fit the budget are asked, and they appear on the radar.
 4. Tap **Answer as Sam** (or pick Sam from the menu). Pick one or more pickup times and tap **Yes, lend it**.
