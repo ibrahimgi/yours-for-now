@@ -38,9 +38,9 @@ export default function App({ mode = 'live' }) {
     [route.persona.name],
   )
 
-  const switchTo = (name) => {
+  const switchTo = (name, screen) => {
     const p = byName(name)
-    go(canBorrow(p) ? 'home' : 'inbox', null, null, p.name)
+    go(screen || (canBorrow(p) ? 'home' : 'inbox'), null, null, p.name)
   }
 
   const { persona, screen, param, params } = route

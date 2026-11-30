@@ -99,7 +99,7 @@ To run your own copy: create a Supabase project, run the five files in the SQL e
 
 | Name | UNI | Main part of Checkpoint 5 |
 |---|---|---|
-| Tian Jiao | tj2582 | Hi-fi mockups for account and item screens, accessibility check |
-| Alessandro Sayad | as8116 | New request screen, hi-fi mockups for the borrower flow |
-| Tanvir Hossen | th3247 | Evaluation, Waiting screen states |
-| Ibrahim Ibrahim | igi2001 | Database and matching functions, owner screens, deployment |
+| Tian Jiao | tj2582 | Test data, hi-fi Screens 1 to 3, accessibility check, recruiting and follow-ups, demo recording |
+| Alessandro Sayad | as8116 | App setup, Home and New request, hi-fi Screens 4 to 6, test plan and borrower sessions |
+| Tanvir Hossen | th3247 | Waiting for a yes, shared components and states, offline mode, hi-fi Screens 7 to 9, evaluation notes |
+| Ibrahim Ibrahim | igi2001 | Database and matching functions, owner request and inbox, hi-fi design system and Screens 10 to 12, deployment |

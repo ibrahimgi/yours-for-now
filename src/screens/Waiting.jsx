@@ -215,7 +215,7 @@ export default function Waiting({ me, requestId, go, switchTo }) {
       {request.status === 'asking' && waitingOwner && (
         <div className="demo-hint">
           <p><strong>Demo:</strong> see this from the owner's side.</p>
-          <button className="btn btn-secondary btn-sm" onClick={() => switchTo(byId(waitingOwner.owner_id)?.name || 'Sam')}>
+          <button className="btn btn-secondary btn-sm" onClick={() => switchTo(byId(waitingOwner.owner_id)?.name || 'Sam', 'inbox')}>
             Answer as {byId(waitingOwner.owner_id)?.name || 'an owner'}
           </button>
         </div>
