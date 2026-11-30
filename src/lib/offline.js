@@ -229,6 +229,16 @@ const RPC = {
     p.building_id = p_building
     save()
   },
+  add_item({ p_owner, p_kind, p_name, p_category, p_price_type, p_price_cents, p_deposit_cents }) {
+    const k = String(p_kind || '').trim().toLowerCase()
+    if (!k) fail('Say what the item is')
+    if (outOfScope(k)) fail("We don't lend this kind of item")
+    if (!person(p_owner)) fail('Unknown person')
+    const id = uuid()
+    db.items.push({ id, owner_id: p_owner, kind: k, name: (p_name || '').trim() || k.charAt(0).toUpperCase() + k.slice(1), category: p_category || 'Other', price_type: p_price_type, price_cents: ['per_night', 'flat'].includes(p_price_type) ? p_price_cents : 0, deposit_cents: p_deposit_cents, paused_until: null })
+    save()
+    return id
+  },
   demo_refresh() {
     return { ok: true }
   },
@@ -266,6 +276,7 @@ class Query {
   order(col, opts = {}) { this.sort = [col, opts.ascending !== false]; return this }
   limit(n) { this.max = n; return this }
   maybeSingle() { this.single = true; return this }
+  single() { this.single = true; return this }
   async run() {
     await wait()
     let rows = joined(this.table).filter((r) => this.filters.every(([c, v]) => String(r[c]) === String(v)))

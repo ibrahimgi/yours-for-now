@@ -43,11 +43,12 @@ function normalize(kind, known) {
 // Screen 5: New request. What, when, how much, and before you send, how many
 // owners nearby can actually help.
 export default function NewRequest({ me, initialKind, go }) {
-  const [kind, setKind] = useState(initialKind ? (initialKind.toLowerCase() === 'ps5' ? 'PS5' : initialKind) : '')
+  const [kind, setKind] = useState(initialKind ? (initialKind.toLowerCase() === 'ps5' ? 'PS5' : capitalize(initialKind)) : '')
   const [[from, until], setTimes] = useState(defaultTimes)
   const [budget, setBudget] = useState(2000)
   const [note, setNote] = useState('')
   const [known, setKnown] = useState(new Set())
+  const [counts, setCounts] = useState({})
   const [check, setCheck] = useState({ state: 'idle' })
   const [send, setSend] = useState({ state: 'idle' })
   const [touched, setTouched] = useState(false)
@@ -56,7 +57,11 @@ export default function NewRequest({ me, initialKind, go }) {
 
   useEffect(() => {
     supabase.from('items').select('kind').then(({ data }) => {
-      if (data) setKnown(new Set(data.map((d) => d.kind.toLowerCase())))
+      if (!data) return
+      setKnown(new Set(data.map((d) => d.kind.toLowerCase())))
+      const c = {}
+      for (const d of data) { const x = d.kind.toLowerCase(); c[x] = (c[x] || 0) + 1 }
+      setCounts(c)
     })
   }, [])
 
@@ -141,7 +146,6 @@ export default function NewRequest({ me, initialKind, go }) {
             <Label htmlFor="kind" className="text-xs text-muted-foreground">What do you need?</Label>
             <Input
               id="kind"
-              list="kinds"
               value={kind}
               onChange={(e) => setKind(e.target.value)}
               placeholder="A PS5, a projector"
@@ -152,9 +156,7 @@ export default function NewRequest({ me, initialKind, go }) {
             />
           </div>
         </Card>
-        <datalist id="kinds">
-          {[...known].sort().map((x) => <option key={x} value={capitalize(x)} />)}
-        </datalist>
+        <Suggestions typed={kind} current={k} counts={counts} onPick={(x) => { setKind(x === 'ps5' ? 'PS5' : capitalize(x)); setTouched(true) }} />
         {touched && !k && <p id="kind-err" className="-mt-2 px-1 text-[13px] font-medium text-destructive">Say what you need.</p>}
 
         <Card className="p-4">
@@ -255,6 +257,34 @@ export default function NewRequest({ me, initialKind, go }) {
         </div>
       </form>
     </Screen>
+  )
+}
+
+// Type anything, or tap a suggestion. Suggestions are the things neighbors list, most-listed first,
+// and narrow as you type. Typing stays the main path, because people ask for things nobody has listed yet.
+function Suggestions({ typed, current, counts, onPick }) {
+  const q = typed.trim().toLowerCase()
+  const all = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  const list = (q ? all.filter(([x]) => x.includes(q) || q.includes(x)) : all).slice(0, 8)
+  if (!list.length || (list.length === 1 && list[0][0] === current)) return null
+  return (
+    <div className="-mt-1">
+      <p id="sugg-label" className="mb-2 px-1 text-xs font-medium text-muted-foreground">{q ? 'Matching things neighbors lend' : 'Popular with neighbors'}</p>
+      <ul aria-labelledby="sugg-label" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto scroll-px-5 px-5 pb-1">
+        {list.map(([x]) => {
+          const on = x === current
+          return (
+            <li key={x} className="shrink-0">
+              <button type="button" onClick={() => onPick(x)} aria-pressed={on}
+                className={cn('flex h-11 items-center gap-2 rounded-full border pl-1.5 pr-3.5 text-sm font-semibold transition-colors', on ? 'border-foreground bg-foreground text-background' : 'border-border bg-card hover:border-foreground/30')}>
+                <ItemArt kind={x} size={32} />
+                {x === 'ps5' ? 'PS5' : capitalize(x)}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }
 

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Bell, ChevronRight, Clock, Footprints } from 'lucide-react'
+import { Bell, ChevronRight, Clock, Footprints, Plus } from 'lucide-react'
 import { supabase, friendlyError } from '../lib/supabase'
 import { useLiveTable, useNow } from '../lib/hooks'
 import { BUILDINGS } from '../lib/personas'
-import { capitalize, kindLabel, range, time, totalLabel } from '../lib/format'
+import { capitalize, kindLabel, priceLabel, range, time, totalLabel } from '../lib/format'
+import { loadPhotos } from '../lib/photos'
+import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Banner, ItemArt, ListSkeleton, LiveStatus, PersonAvatar, Row, SectionTitle, StatusBadge } from '@/components/kit'
@@ -14,6 +16,10 @@ export default function Inbox({ me, go }) {
   const [data, setData] = useState({ state: 'loading', rows: [] })
   const now = useNow(15000)
   const notes = useNotifications(me)
+  const [shelf, setShelf] = useState(null)
+  useEffect(() => {
+    supabase.from('items').select('id, kind, name, price_type, price_cents').eq('owner_id', me.id).then(({ data }) => setShelf(data || []))
+  }, [me.id])
 
   const load = useCallback(async () => {
     const { data: rows, error } = await supabase
@@ -50,7 +56,7 @@ export default function Inbox({ me, go }) {
         <PersonAvatar name={me.name} size={44} />
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-medium text-muted-foreground">{me.name}'s shelf in {BUILDINGS[me.building]}</p>
-          <h1 tabIndex={-1} className="text-[22px] font-bold leading-tight tracking-[-0.025em]">Asks for you</h1>
+          <h1 tabIndex={-1} className="text-[22px] font-bold leading-tight tracking-[-0.025em]">Lend</h1>
         </div>
         <LiveStatus status={live} />
         <button onClick={() => go('notifications')} aria-label={notes.unread ? `Notifications, ${notes.unread} new` : 'Notifications'} className="relative flex size-10 items-center justify-center rounded-full transition-colors hover:bg-secondary">
@@ -71,6 +77,32 @@ export default function Inbox({ me, go }) {
           </div>
         ))}
       </dl>
+
+      <section aria-labelledby="shelf-h">
+        <SectionTitle id="shelf-h" action={<Button size="sm" variant="secondary" className="h-8 gap-1 px-3 text-xs" onClick={() => go('add')}><Plus className="size-3.5" /> Add an item</Button>}>Your shelf</SectionTitle>
+        {shelf === null ? <ListSkeleton count={1} label="Loading your shelf" /> : shelf.length === 0 ? (
+          <Card className="flex items-center gap-3.5 p-4">
+            <ItemArt kind="box" size={56} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold">Nothing listed yet</span>
+              <span className="block text-[13px] leading-snug text-muted-foreground">Add something you only use now and then. A projector earns about $15 a night.</span>
+            </span>
+          </Card>
+        ) : (
+          <ul className="no-scrollbar -mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-2" role="list">
+            {shelf.map((i) => {
+              const photo = loadPhotos(`item-${i.id}`)[0]
+              return (
+                <li key={i.id} className="w-[140px] shrink-0 snap-start rounded-3xl bg-card p-2 shadow-card">
+                  <span className="flex h-[96px] items-center justify-center overflow-hidden rounded-2xl">{photo ? <img src={photo} alt="" className="size-full object-cover" /> : <ItemArt kind={i.kind} size={92} />}</span>
+                  <span className="mt-2 block truncate px-1 text-sm font-semibold">{capitalize(i.name)}</span>
+                  <span className="block px-1 pb-1 text-xs text-muted-foreground">{priceLabel(i)}</span>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
 
       {data.state === 'loading' && <ListSkeleton count={3} label="Loading requests" />}
       {data.state === 'error' && <Banner title="Couldn't load your requests." onRetry={load}>{data.error}</Banner>}

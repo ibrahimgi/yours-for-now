@@ -250,12 +250,9 @@ export default function OwnerRequest({ me, askId, go, switchTo }) {
 
 function Fact({ icon: Icon, label, children }) {
   return (
-    <div className="flex items-start gap-3 p-3">
-      <Icon className="mt-0.5 size-[18px] shrink-0 text-muted-foreground" />
-      <div className="min-w-0">
-        <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-        <dd className="mt-0.5 text-[14px] font-medium leading-snug">{children}</dd>
-      </div>
+    <div className="grid grid-cols-[18px_1fr] gap-x-3 p-3">
+      <dt className="contents"><Icon className="row-span-2 mt-0.5 size-[18px] text-muted-foreground" aria-hidden="true" /><span className="text-xs font-medium text-muted-foreground">{label}</span></dt>
+      <dd className="col-start-2 mt-0.5 text-[14px] font-medium leading-snug">{children}</dd>
     </div>
   )
 }

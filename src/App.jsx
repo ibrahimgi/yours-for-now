@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, ChevronDown, Database, HandHeart, Info, RotateCcw, Search, ShieldCheck, User, X, Zap } from 'lucide-react'
-import { PERSONAS, BUILDINGS, byName, canBorrow, canLend } from './lib/personas'
+import { PERSONAS, BUILDINGS, byName, canBorrow, canLend, startScreen } from './lib/personas'
 import { rpc, supabase } from './lib/supabase'
 import { cn } from './lib/utils'
 import { Button } from './components/ui/button'
@@ -16,6 +16,8 @@ import Inbox from './screens/Inbox'
 import OwnerRequest from './screens/OwnerRequest'
 import Notifications from './screens/Notifications'
 import Profile from './screens/Profile'
+import AddItem from './screens/AddItem'
+import Pickup from './screens/Pickup'
 
 // Tiny hash router: #/maya/home, #/maya/new?kind=projector, #/maya/waiting/<id>,
 // #/sam/inbox, #/sam/ask/<id>. Keeping state in the URL means a refresh, or a
@@ -26,7 +28,7 @@ function parseHash() {
   const [who, screen, param] = path.split('/')
   const persona = byName(who) || PERSONAS[0]
   const params = Object.fromEntries(new URLSearchParams(query))
-  const fallback = canBorrow(persona) ? 'home' : 'inbox'
+  const fallback = startScreen(persona)
   return { persona, screen: screen || fallback, param, params }
 }
 
@@ -76,7 +78,7 @@ export default function App({ mode = 'live' }) {
 
   const switchTo = (name, screen, params) => {
     const p = byName(name)
-    go(screen || (canBorrow(p) ? 'home' : 'inbox'), null, params || null, p.name)
+    go(screen || startScreen(p), null, params || null, p.name)
     setAboutOpen(false)
   }
 
@@ -89,18 +91,19 @@ export default function App({ mode = 'live' }) {
   }, [routeKey, framed])
 
   const showTabs = true
-  const tab = screen === 'you' ? 'you' : screen === 'inbox' || screen === 'ask' ? 'lend' : canBorrow(persona) ? 'borrow' : 'lend'
+  const tab = screen === 'you' ? 'you' : ['inbox', 'ask', 'add'].includes(screen) ? 'lend' : 'borrow'
 
   let body
   if (mode === 'checking') body = <Splash />
   else if (screen === 'new' && canBorrow(persona)) body = <NewRequest key={`${persona.id}-${params.kind || ''}`} me={persona} initialKind={params.kind} go={go} />
   else if (screen === 'waiting' && param) body = <Waiting key={param} me={persona} requestId={param} go={go} switchTo={switchTo} />
   else if (screen === 'ask' && param) body = <OwnerRequest key={param} me={persona} askId={param} go={go} switchTo={switchTo} />
+  else if (screen === 'add') body = <AddItem key={persona.id} me={persona} go={go} />
+  else if (screen === 'pickup' && param) body = <Pickup key={param} me={persona} requestId={param} go={go} />
   else if (screen === 'notifications') body = <Notifications key={persona.id} me={persona} go={go} />
   else if (screen === 'you') body = <Profile key={persona.id} me={persona} onBuildingChange={(id, b) => setMoved((m) => ({ ...m, [id]: b }))} />
   else if (screen === 'inbox' && canLend(persona)) body = <Inbox key={persona.id} me={persona} go={go} />
-  else if (canBorrow(persona)) body = <Home key={persona.id} me={persona} go={go} />
-  else body = <Inbox key={persona.id} me={persona} go={go} />
+  else body = <Home key={persona.id} me={persona} go={go} />
 
   const app = (
     <>

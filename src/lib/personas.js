@@ -7,9 +7,9 @@ const id = (n) => `aaaaaaaa-0000-4000-8000-0000000000${String(n).padStart(2, '0'
 export const BUILDINGS = { cl: '99 Claremont', jj: 'John Jay', sz: 'Sulzberger' }
 
 export const PERSONAS = [
-  { id: id(1), name: 'Maya', building: 'cl', role: 'borrow', blurb: 'Borrower' },
-  { id: id(16), name: 'Jordan', building: 'jj', role: 'borrow', blurb: 'Borrower' },
-  { id: id(17), name: 'Alex', building: 'sz', role: 'borrow', blurb: 'Borrower' },
+  { id: id(1), name: 'Maya', building: 'cl', role: 'borrow', blurb: 'Mostly borrows' },
+  { id: id(16), name: 'Jordan', building: 'jj', role: 'borrow', blurb: 'Mostly borrows' },
+  { id: id(17), name: 'Alex', building: 'sz', role: 'borrow', blurb: 'Mostly borrows' },
   { id: id(2), name: 'Sam', building: 'cl', role: 'both', blurb: 'Lends a projector' },
   { id: id(3), name: 'Dana', building: 'cl', role: 'lend', blurb: 'Lends a projector' },
   { id: id(4), name: 'Leo', building: 'sz', role: 'lend', blurb: 'Lends a projector' },
@@ -30,5 +30,7 @@ export const byId = (pid) => PERSONAS.find((p) => p.id === pid)
 export const byName = (name) =>
   PERSONAS.find((p) => p.name.toLowerCase() === String(name || '').toLowerCase())
 
-export const canBorrow = (p) => p && p.role !== 'lend'
-export const canLend = (p) => p && p.role !== 'borrow'
+// Everyone can borrow and lend. The role only says where a person starts (their main use in the demo).
+export const canBorrow = (p) => !!p
+export const canLend = (p) => !!p
+export const startScreen = (p) => (p && p.role === 'lend' ? 'inbox' : 'home')

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Footprints, ShieldCheck } from 'lucide-react'
+import { loadPhotos } from '../lib/photos'
 import { supabase, rpc, friendlyError } from '../lib/supabase'
 import { useLiveTable, useNow } from '../lib/hooks'
 import { BUILDINGS, byId } from '../lib/personas'
@@ -272,6 +273,7 @@ export default function Waiting({ me, requestId, go, switchTo }) {
 }
 
 function YoursCard({ request, accepted, go }) {
+  const photos = loadPhotos(`pickup-${request.id}`)
   return (
     <div className="flex flex-col gap-3 animate-rise" role="status">
       <div className="relative overflow-hidden rounded-[28px] bg-primary p-5 text-white">
@@ -295,7 +297,14 @@ function YoursCard({ request, accepted, go }) {
           <div className="flex justify-between"><dt className="text-muted-foreground">Deposit, back on return</dt><dd className="num font-semibold">{money(accepted.items.deposit_cents)}</dd></div>
         </dl>
       </Card>
-      <p className="px-1 text-xs leading-relaxed text-muted-foreground">Next, you pay and both of you take pickup photos. This demo stops here: payment isn’t part of it.</p>
+      <Card className="flex items-center gap-3.5 p-4">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold">{photos.length >= 3 ? '3 pickup photos saved' : 'At pickup, take 3 photos'}</span>
+          <span className="block text-[13px] leading-snug text-muted-foreground">{photos.length >= 3 ? 'You and the owner both keep them.' : 'Together with the owner, so the return is easy to check.'}</span>
+        </span>
+        <Button size="sm" variant={photos.length >= 3 ? 'secondary' : 'default'} onClick={() => go('pickup', request.id)}>{photos.length >= 3 ? 'View' : 'Start'}</Button>
+      </Card>
+      <p className="px-1 text-xs leading-relaxed text-muted-foreground">Payment isn’t part of this demo. In the real app you pay when you accept, and the deposit comes back after the return.</p>
       <Button variant="secondary" className="w-full" onClick={() => go('home')}>Back to home</Button>
     </div>
   )
