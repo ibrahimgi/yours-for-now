@@ -209,7 +209,7 @@ function Sheet({ children, onClose }) {
   }, [onClose])
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="About this demo">
-      <div className="absolute inset-0 bg-[#0e1335]/40" onClick={onClose} />
+      <div className="absolute inset-0 bg-[#1e1d1b]/40" onClick={onClose} />
       <div ref={ref} className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-card px-5 pb-8 pt-3 animate-rise">
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-border" />
         <div className="flex justify-end">
@@ -222,7 +222,7 @@ function Sheet({ children, onClose }) {
 }
 
 function Logo() {
-  return <img src="/brand/app-icon.svg" alt="" aria-hidden="true" className="size-11 rounded-[14px] shadow-[0_6px_16px_-8px_rgb(43_75_255/.6)]" />
+  return <img src="/brand/app-icon.svg" alt="" aria-hidden="true" className="size-11 rounded-[14px] shadow-[0_6px_16px_-8px_rgb(30_29_27/.6)]" />
 }
 
 function AboutPanel({ persona, switchTo, mode, compact }) {

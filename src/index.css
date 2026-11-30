@@ -1,43 +1,43 @@
 @import "tailwindcss";
 
-/* shadcn/ui tokens, Yours for Now "Cobalt Pop" palette.
-   Cobalt is the brand. Sky, sunshine and coral are accents with one job each:
-   sky = live / nearby, sunshine = waiting on someone, coral = act now or new. Butter backs item art.
-   (Token names --teal/--aqua/--cream/--tangerine are kept from the first palette so class names stay stable.) */
+/* shadcn/ui tokens, Yours for Now palette, after Dieter Rams' Braun work.
+   70% warm paper neutrals, 20% charcoal (text, primary surfaces), 10% tomato orange for the one thing to press.
+   Butter only means "waiting". Token names --teal/--aqua/--cream/--tangerine are kept from the first palette
+   so class names stay stable: teal = charcoal, aqua = warm grey, cream = sand, tangerine = tomato. */
 :root {
   --radius: 1rem;
-  --background: #f4f6ff;
-  --foreground: #0e1335;
-  --card: #ffffff;
-  --card-foreground: #0e1335;
-  --popover: #ffffff;
-  --popover-foreground: #0e1335;
-  --primary: #2b4bff;
+  --background: #f4f1ea;
+  --foreground: #1e1d1b;
+  --card: #fffdf9;
+  --card-foreground: #1e1d1b;
+  --popover: #fffdf9;
+  --popover-foreground: #1e1d1b;
+  --primary: #1e1d1b;
   --primary-foreground: #ffffff;
-  --secondary: #eceffb;
-  --secondary-foreground: #0e1335;
-  --muted: #eceffb;
-  --muted-foreground: #5b6180;
-  --accent: #e3e8ff;
-  --accent-foreground: #1a2fcc;
+  --secondary: #ece7dd;
+  --secondary-foreground: #1e1d1b;
+  --muted: #ece7dd;
+  --muted-foreground: #6b665e;
+  --accent: #ece7dd;
+  --accent-foreground: #000000;
   --destructive: #c8372b;
   --destructive-foreground: #ffffff;
-  --border: #e2e6f5;
-  --input: #d5dbef;
-  --ring: #6f86ff;
+  --border: #e3ddd1;
+  --input: #d8d1c3;
+  --ring: #e8571c;
 
-  --teal: #2b4bff;
-  --teal-deep: #1a2fcc;
-  --aqua: #6f86ff;
-  --aqua-soft: #e3e8ff;
-  --cream: #fff1b8;
-  --cream-soft: #fff8dc;
-  --sun: #ffd23f;
-  --sun-soft: #fff4c7;
-  --sun-ink: #6b5200;
-  --tangerine: #ff6b57;
-  --tangerine-soft: #ffe3de;
-  --tangerine-ink: #8a2a1c;
+  --teal: #1e1d1b;
+  --teal-deep: #000000;
+  --aqua: #8a8378;
+  --aqua-soft: #ece7dd;
+  --cream: #f3e9d2;
+  --cream-soft: #f8f2e4;
+  --sun: #f2c14e;
+  --sun-soft: #fbefc9;
+  --sun-ink: #6a4e00;
+  --tangerine: #e8571c;
+  --tangerine-soft: #fce3d6;
+  --tangerine-ink: #9a3410;
 }
 
 @theme inline {
@@ -99,7 +99,7 @@
     margin: 0;
     font-family: var(--font-sans);
     color: var(--foreground);
-    background: #eef1ff;
+    background: #ebe6dc;
     -webkit-font-smoothing: antialiased;
     font-feature-settings: "cv11", "ss01";
   }
@@ -122,7 +122,7 @@
   }
 
   /* Page background: one flat cool tone */
-  .stage { background: #eef1ff; }
+  .stage { background: #ebe6dc; }
 
   /* iPhone 16 Pro, drawn in CSS: natural titanium band, black bezel, Dynamic Island,
      action button + volume on the left, side button + Camera Control on the right. */
@@ -170,7 +170,7 @@
   .iphone-btn.r { right: -3px; border-radius: 0 2px 2px 0; }
   .iphone-home {
     position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-    width: 138px; height: 5px; border-radius: 999px; background: #0e1335; z-index: 60; opacity: .9;
+    width: 138px; height: 5px; border-radius: 999px; background: #1e1d1b; z-index: 60; opacity: .9;
   }
 }
 

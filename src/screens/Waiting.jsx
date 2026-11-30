@@ -358,7 +358,7 @@ function Radar({ asks, now, quiet, me, kind }) {
   const size = 320
   const c = size / 2
   return (
-    <div className="relative mx-auto h-[300px] w-full overflow-hidden bg-[#f5f7ff]"
+    <div className="relative mx-auto h-[300px] w-full overflow-hidden bg-[#f8f5ef]"
       role="img"
       aria-label={`${asks.length} owners asked: ${asks.map((a) => `${a.status === 'yes' ? a.people.first_name : `owner ${a.owner_number}`} ${a.status === 'waiting' && new Date(a.expires_at) > now ? 'deciding' : a.status}`).join(', ')}`}>
       <div className="absolute left-1/2 top-1/2" style={{ width: size, height: size, marginLeft: -c, marginTop: -c }}>

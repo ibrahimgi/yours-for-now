@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 
 // The brand palette, used for every Boring Avatar so people feel part of the product.
-export const AVATAR_COLORS = ['#2b4bff', '#ffd23f', '#ff6b57', '#fff1b8', '#6f86ff']
+export const AVATAR_COLORS = ['#e8571c', '#f2c14e', '#efe6d6', '#b7ab98', '#6b665e']
 
 export function PersonAvatar({ name, size = 40, className, ring }) {
   return (
