@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase, rpc, friendlyError } from '../lib/supabase'
 import { useLiveTable, useNow } from '../lib/hooks'
 import { BUILDINGS, byId } from '../lib/personas'
-import { day, kindLabel, fromLocalInput, money, priceLabel, range, time, toLocalInput, totalLabel } from '../lib/format'
-import { Screen, Button, Banner, Skeleton, ItemIcon } from '../components/ui'
+import { day, kindLabel, fromLocalInput, money, nights, priceLabel, range, time, toLocalInput, totalLabel } from '../lib/format'
+import { Screen, Button, Banner, Skeleton, Stamp } from '../components/ui'
 import { CheckMark } from './Waiting'
 
 // Screen 10: Owner request. Everything an owner needs to say yes or no in a few
@@ -124,31 +124,29 @@ export default function OwnerRequest({ me, askId, go, switchTo }) {
   const acceptedOther = request.status === 'accepted' && request.accepted_ask_id !== ask.id && ask.status === 'yes'
   const minsLeft = Math.max(0, Math.ceil((new Date(ask.expires_at) - now) / 60000))
 
+  const n = nights(request.starts_at, request.ends_at)
+  const price = totalLabel(ask).replace(' total', '')
+  const answered = ['yes', 'no', 'not_this_week'].includes(ask.status)
+
   return (
-    <Screen title={`Can you lend your ${kindLabel(item.kind)}?`} onBack={() => go('inbox')} backLabel="Requests"
-      right={isOpen || ask.status === 'yes' ? <span className="live-wrap">{live === 'live' ? null : <span className="muted small">Reconnecting…</span>}</span> : null}>
+    <Screen
+      dark
+      title={closed && !answered ? <>This ask <em>has closed.</em></> : <>Lend your {kindLabel(item.kind)} <em>for {n === 1 ? 'one night' : `${n} nights`}?</em></>}
+      titleClass="ask-h"
+      eyebrow={isOpen ? `New ask · answer by ${time(ask.expires_at)}` : acceptedMe ? 'Accepted' : answered ? 'You answered' : 'Closed'}
+      onBack={() => go('inbox')}
+      backLabel="Requests"
+      right={isOpen ? <Ring mins={minsLeft} /> : live !== 'live' && ask.status === 'yes' ? <span className="muted small">Reconnecting…</span> : null}
+    >
+      <p className={`ask-price ${isOpen || acceptedMe ? '' : 'dim'}`}>{price}</p>
+      <p className="mono muted">Your price · {priceLabel(item)} · {money(item.deposit_cents)} deposit held by us</p>
 
-      <div className="summary">
-        <ItemIcon kind={item.kind} />
-        <div>
-          <p className="summary-title">{range(request.starts_at, request.ends_at)}</p>
-          <p className="summary-sub">{ask.walk_min} min walk · {BUILDINGS[request.people.building_id]}</p>
-          <p className="summary-sub">Your {item.name}</p>
-        </div>
-      </div>
-
-      <dl className="receipt">
-        <div><dt>Your price</dt><dd>{priceLabel(item)}</dd></div>
-        <div><dt>You'd get</dt><dd>{totalLabel(ask)}</dd></div>
-        <div><dt>Deposit we hold</dt><dd>{money(item.deposit_cents)}</dd></div>
+      <dl className="facts">
+        <div><dt>When</dt><dd>{range(request.starts_at, request.ends_at)}</dd></div>
+        <div><dt>Who</dt><dd>A neighbor at {BUILDINGS[request.people.building_id]}, {ask.walk_min} min walk</dd></div>
+        <div><dt>Item</dt><dd>Your {item.name}</dd></div>
+        {request.note && <div><dt>Note</dt><dd className="quote">“{request.note}”</dd></div>}
       </dl>
-
-      {request.note && (
-        <blockquote className="note">
-          <span className="note-label">Their note</span>
-          “{request.note}”
-        </blockquote>
-      )}
 
       {!acceptedMe && (
         <p className="privacy">
@@ -156,6 +154,9 @@ export default function OwnerRequest({ me, askId, go, switchTo }) {
           A verified Columbia student. You'll see their first name if they accept your yes.
         </p>
       )}
+      {ask.status === 'yes' && !acceptedOther && request.status !== 'cancelled' && <Stamp tone="yes" animate>You said yes</Stamp>}
+      {acceptedMe && <Stamp tone="ok" animate>Lent · pickup {time(request.pickup_at)}</Stamp>}
+      {closed && !answered && <Stamp tone="no" animate>Closed</Stamp>}
 
       {data.refreshError && <Banner title="Couldn't refresh." onRetry={load}>{data.refreshError}</Banner>}
 
@@ -189,7 +190,7 @@ export default function OwnerRequest({ me, askId, go, switchTo }) {
       {isOpen && (
         <>
           <fieldset className="times">
-            <legend>Pickup times you can do</legend>
+            <legend>When can they pick up?</legend>
             <p className="muted small">They'll pick one. Choose at least one.</p>
             <div className="chips">
               {options.map((t) => (
@@ -216,21 +217,39 @@ export default function OwnerRequest({ me, askId, go, switchTo }) {
           </fieldset>
 
           <div className="answer-zone">
-            <p className="deadline">Answer within {minsLeft} min (by {time(ask.expires_at)}), or we'll ask someone else.</p>
-            <Button className="btn-block" loading={save.state === 'saving' && save.kind === 'yes'} loadingText="Sending…"
-              disabled={save.state === 'saving'} onClick={() => answer('yes')}>
-              Yes, I can lend it
-            </Button>
-            <Button variant="secondary" className="btn-block" loading={save.state === 'saving' && save.kind === 'no'} loadingText="Sending…"
-              disabled={save.state === 'saving'} onClick={() => answer('no')}>
-              No
-            </Button>
+            <p className="deadline">{minsLeft} min to answer, then we ask someone else</p>
+            <div className="answer-row">
+              <Button variant="secondary" loading={save.state === 'saving' && save.kind === 'no'} loadingText="Sending…"
+                disabled={save.state === 'saving'} onClick={() => answer('no')}>
+                Not this time
+              </Button>
+              <Button variant="signal" loading={save.state === 'saving' && save.kind === 'yes'} loadingText="Sending…"
+                disabled={save.state === 'saving'} onClick={() => answer('yes')}>
+                Yes, lend it
+              </Button>
+            </div>
             <button className="link-btn center-btn" disabled={save.state === 'saving'} onClick={() => answer('not_this_week')}>
-              {save.state === 'saving' && save.kind === 'not_this_week' ? 'Pausing…' : 'Not this week (pauses this item for 7 days)'}
+              {save.state === 'saving' && save.kind === 'not_this_week' ? 'Pausing…' : 'Not this week · pause it for 7 days'}
             </button>
           </div>
         </>
       )}
     </Screen>
+  )
+}
+
+function Ring({ mins }) {
+  const r = 38
+  const c = 2 * Math.PI * r
+  const frac = Math.max(0, Math.min(1, mins / 60))
+  const urgent = mins <= 5
+  return (
+    <span className="ring" role="timer" aria-label={`${mins} minutes left to answer`}>
+      <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
+        <circle cx="42" cy="42" r={r} fill="none" stroke="#3a332a" strokeWidth="5" />
+        <circle cx="42" cy="42" r={r} fill="none" stroke={urgent ? '#FF5B1F' : '#F3EBDD'} strokeWidth="5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} style={{ transition: 'stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)' }} />
+      </svg>
+      <span className="ring-label">{mins}<small>MIN LEFT</small></span>
+    </span>
   )
 }

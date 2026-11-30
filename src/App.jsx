@@ -86,8 +86,8 @@ export default function App({ mode = 'live' }) {
               Borrow
             </button>
             <button className={`tab ${tab === 'lend' ? 'tab-on' : ''}`} aria-current={tab === 'lend' ? 'page' : undefined} onClick={() => go('inbox')}>
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16v12H4zM4 7l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" /></svg>
-              Requests for you
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" /><circle cx="8" cy="8.2" r="1.4" fill="none" stroke="currentColor" strokeWidth="1.9" /></svg>
+              Lend
             </button>
           </nav>
         )}
@@ -137,8 +137,8 @@ function AboutPanel({ persona, switchTo, mode }) {
   return (
     <div className="about-inner">
       <p className="about-kicker">COMS W4170 · Team 15 · Checkpoint 5</p>
-      <h2 className="about-title">Yours for Now</h2>
-      <p className="about-lede">Say what you need. The closest neighbors who have it and are free get asked. The first yes is yours.</p>
+      <h2 className="about-title">Yours <em>for Now</em></h2>
+      <p className="about-lede">Need it once? Don't buy it. Ask once: the 3 closest neighbors who have it and are free get asked, and the first yes is yours.</p>
 
       <h3>Try the main path</h3>
       <ol className="about-steps">

@@ -8,28 +8,34 @@ export function Button({ variant = 'primary', loading, loadingText, children, cl
       disabled={loading || props.disabled}
       {...props}
     >
-      {loading && <span className="spinner" aria-hidden="true" />}
-      <span>{loading ? loadingText || 'Working…' : children}</span>
+      {loading ? (
+        <>
+          <span className="dots" aria-hidden="true"><i /><i /><i /></span>
+          <span className="sr-only">{loadingText || 'Working…'}</span>
+        </>
+      ) : (
+        <span>{children}</span>
+      )}
     </button>
   )
 }
 
 // One screen: a top bar with an optional Back, a title that gets focus when the
 // screen opens (so screen readers announce it), and the body.
-export function Screen({ title, eyebrow, onBack, backLabel = 'Back', right, children, footer }) {
+export function Screen({ title, eyebrow, onBack, backLabel = 'Back', right, children, footer, dark, hero, titleClass = '' }) {
   const h1 = useRef(null)
   useEffect(() => {
     h1.current?.focus({ preventScroll: false })
   }, [title])
   return (
-    <section className="screen">
+    <section className={`screen ${dark ? 'dark' : ''}`}>
       {(onBack || right) && <div className="topbar">
         {onBack ? (
           <button className="link-btn back" onClick={onBack}>
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            {backLabel}
+            <span className="back-label">{backLabel}</span>
           </button>
         ) : (
           <span />
@@ -37,7 +43,7 @@ export function Screen({ title, eyebrow, onBack, backLabel = 'Back', right, chil
         {right}
       </div>}
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-      <h1 ref={h1} tabIndex={-1}>{title}</h1>
+      <h1 ref={h1} tabIndex={-1} className={`${hero ? 'hero-h' : ''} ${titleClass}`}>{title}</h1>
       <div className="screen-body">{children}</div>
       {footer && <div className="screen-footer">{footer}</div>}
     </section>
@@ -117,22 +123,40 @@ export function SkeletonCards({ count = 2, label = 'Loading' }) {
 }
 
 const PILL = {
-  waiting: ['Waiting', 'pill-wait'],
-  yes: ['Said yes', 'pill-yes'],
-  no: ['Said no', 'pill-no'],
-  not_this_week: ['Not this week', 'pill-no'],
-  closed: ['Closed', 'pill-no'],
-  expired: ['No answer', 'pill-no'],
-  asking: ['Asking', 'pill-wait'],
-  offer: ['Offer ready', 'pill-yes'],
-  accepted: ['Accepted', 'pill-yes'],
-  cancelled: ['Cancelled', 'pill-no'],
-  no_match: ['No match', 'pill-no'],
+  waiting: ['Asking', 'stamp-wait'],
+  yes: ['Said yes', 'stamp-yes'],
+  no: ['Passed', 'stamp-no'],
+  not_this_week: ['Not this week', 'stamp-no'],
+  closed: ['Closed', 'stamp-no'],
+  expired: ['No answer', 'stamp-no'],
+  asking: ['Asking', 'stamp-wait'],
+  offer: ['Offer ready', 'stamp-yes'],
+  accepted: ['Yours', 'stamp-ok'],
+  cancelled: ['Cancelled', 'stamp-no'],
+  no_match: ['No match', 'stamp-no'],
 }
 
-export function Pill({ status }) {
-  const [label, cls] = PILL[status] || [status, 'pill-no']
-  return <span className={`pill ${cls}`}>{label}</span>
+// Status is a rubber stamp: the word carries the meaning, colour only backs it up.
+export function Pill({ status, animate }) {
+  const [label, cls] = PILL[status] || [status, 'stamp-no']
+  return <span className={`stamp ${cls} ${animate ? 'stamp-in' : ''}`}>{label}</span>
+}
+
+export function Stamp({ tone = 'yes', children, animate }) {
+  return <span className={`stamp stamp-${tone} ${animate ? 'stamp-in' : ''}`}>{children}</span>
+}
+
+const ART = ['projector', 'speaker', 'calculator', 'dolly', 'camera', 'games']
+// Hand-drawn ink illustrations for the kinds we have them for; a line icon otherwise.
+export function ItemArt({ kind = '', size = 56, className = '' }) {
+  const k = String(kind).toLowerCase()
+  const hit = ART.find((a) => k.includes(a.replace(/s$/, '')) || (a === 'games' && k.includes('game')))
+  if (!hit) return <ItemIcon kind={kind} size={size} />
+  return (
+    <span className={`item-art ${className}`} style={{ width: size, height: size }} aria-hidden="true">
+      <img src={`/items/${hit}.svg`} alt="" width={size} height={size} />
+    </span>
+  )
 }
 
 export function LiveStatus({ status }) {
@@ -187,8 +211,8 @@ export function ItemIcon({ kind = '', size = 44 }) {
     body = (<><rect x="6" y="6" width="28" height="28" rx="3" {...s} /><circle cx="14" cy="14" r="1.6" fill="currentColor" /><circle cx="26" cy="26" r="1.6" fill="currentColor" /><circle cx="20" cy="20" r="1.6" fill="currentColor" /></>)
   else body = (<><path d="M6 13 20 6l14 7v15l-14 7-14-7V13Z" {...s} /><path d="M6 13l14 7 14-7M20 20v15" {...s} /></>)
   return (
-    <span className="item-icon" style={{ width: size, height: size }} aria-hidden="true">
-      <svg viewBox="0 0 40 40" width={size * 0.7} height={size * 0.7}>{body}</svg>
+    <span className="item-art" style={{ width: size, height: size }} aria-hidden="true">
+      <svg viewBox="0 0 40 40" width={size * 0.78} height={size * 0.78}>{body}</svg>
     </span>
   )
 }

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase, friendlyError } from '../lib/supabase'
 import { useLiveTable, useNow } from '../lib/hooks'
 import { BUILDINGS } from '../lib/personas'
-import { capitalize, kindLabel, range, time } from '../lib/format'
-import { Screen, Banner, Pill, SkeletonCards, LiveStatus, ItemIcon } from '../components/ui'
+import { capitalize, kindLabel, range, time, totalLabel } from '../lib/format'
+import { Screen, Banner, Pill, SkeletonCards, LiveStatus, ItemArt } from '../components/ui'
 
 // The owner's list of requests. Each one opens Screen 10.
 export default function Inbox({ me, go }) {
@@ -39,18 +39,18 @@ export default function Inbox({ me, go }) {
   }
 
   return (
-    <Screen title="Requests for you" eyebrow={`${me.name} · ${BUILDINGS[me.building]}`} right={<LiveStatus status={live} />}>
+    <Screen hero title={<>Asks <em>for you.</em></>} eyebrow={`${me.name}'s shelf · ${BUILDINGS[me.building]}`} right={<LiveStatus status={live} />}>
       {data.state === 'loading' && <SkeletonCards count={3} label="Loading requests" />}
       {data.state === 'error' && <Banner title="Couldn't load your requests." onRetry={load}>{data.error}</Banner>}
 
       {data.state === 'ok' && (
         <>
           <section aria-labelledby="wait-h">
-            <h2 id="wait-h" className="section-h">Waiting for your answer</h2>
+            <h2 id="wait-h" className="section-h">Waiting on you</h2>
             {waiting.length === 0 ? (
               <div className="empty">
-                <ItemIcon kind="" size={52} />
-                <p><strong>No requests right now.</strong></p>
+                <img className="hands" src="/items/hands.svg" alt="" />
+                <strong>Nothing waiting right now.</strong>
                 <p className="muted small">When a neighbor needs something you lend, it shows up here. You can say no to anything, no reason needed.</p>
               </div>
             ) : (
@@ -58,11 +58,11 @@ export default function Inbox({ me, go }) {
                 {waiting.map((a) => (
                   <li key={a.id}>
                     <button className="card card-btn card-hot" onClick={() => go('ask', a.id)}>
-                      <ItemIcon kind={a.items?.kind} />
+                      <span className="live-dot" aria-hidden="true" />
                       <span className="card-main">
                         <span className="card-title">Can you lend your {kindLabel(a.items?.kind)}?</span>
                         <span className="card-sub">{range(a.requests.starts_at, a.requests.ends_at)}</span>
-                        <span className="card-sub">{a.walk_min} min walk · Answer by {time(a.expires_at)}</span>
+                        <span className="card-sub">{a.walk_min} min walk · {totalLabel(a)} · answer by {time(a.expires_at)}</span>
                       </span>
                       <svg className="chev" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </button>
@@ -75,11 +75,11 @@ export default function Inbox({ me, go }) {
           {past.length > 0 && (
             <section aria-labelledby="past-h">
               <h2 id="past-h" className="section-h">Earlier</h2>
-              <ul className="stack" role="list">
+              <ul role="list">
                 {past.map((a) => (
                   <li key={a.id}>
                     <button className="card card-btn card-quiet" onClick={() => go('ask', a.id)}>
-                      <ItemIcon kind={a.items?.kind} size={36} />
+                      <ItemArt kind={a.items?.kind} size={48} />
                       <span className="card-main">
                         <span className="card-title">{capitalize(a.items?.kind || '')}</span>
                         <span className="card-sub">{range(a.requests.starts_at, a.requests.ends_at)}</span>

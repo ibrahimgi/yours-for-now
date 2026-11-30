@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase, rpc, friendlyError } from '../lib/supabase'
 import { BUILDINGS } from '../lib/personas'
 import { capitalize, range } from '../lib/format'
-import { Screen, Banner, Pill, SkeletonCards, ItemIcon } from '../components/ui'
+import { Screen, Banner, Pill, SkeletonCards, ItemArt } from '../components/ui'
 
 // Screen 4: Home. A big "What do you need?" box, shortcuts for things at least
 // 2 owners nearby have (thin supply was our biggest Checkpoint 3 risk), and your
@@ -37,37 +37,55 @@ export default function Home({ me, go }) {
     go('new', null, need.trim() ? { kind: need.trim() } : null)
   }
 
+  const stamp = new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date())
+
   return (
-    <Screen title={`Hi ${me.name}`} eyebrow={BUILDINGS[me.building]}>
-      <form className="need" onSubmit={submit} role="search">
-        <label htmlFor="need" className="need-label">What do you need?</label>
-        <div className="need-row">
-          <input id="need" value={need} onChange={(e) => setNeed(e.target.value)} placeholder="A projector, a dolly, a calculator…" autoComplete="off" />
-          <button className="btn btn-primary need-go" type="submit">Next</button>
+    <Screen
+      hero
+      eyebrow={`${BUILDINGS[me.building]} · ${stamp}`}
+      title={<>Need it once?<br /><em>Borrow it tonight.</em></>}
+    >
+      <form className="askbar" onSubmit={submit} role="search">
+        <label htmlFor="need" className="askbar-label">What do you need, {me.name}?</label>
+        <div className="askbar-row">
+          <input id="need" value={need} onChange={(e) => setNeed(e.target.value)} placeholder="A projector, a dolly…" autoComplete="off" />
+          <button className="askbar-go" type="submit" aria-label="Next">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
         </div>
+        <p className="askbar-hint">The 3 closest owners who are free get asked. First yes wins.</p>
       </form>
 
       <section aria-labelledby="pop-h">
-        <h2 id="pop-h" className="section-h">Popular near you</h2>
-        <p className="muted small">At least 2 neighbors within a 15-minute walk have these.</p>
+        <div className="section-head">
+          <h2 id="pop-h" className="section-h">Lendable near you</h2>
+          <span className="mono muted">15-min walk</span>
+        </div>
         {popular.state === 'loading' && (
-          <div className="chips" role="status" aria-label="Loading popular items">
-            {[70, 90, 80, 100, 64].map((w, i) => (
-              <span key={i} className="skeleton chip-skel" style={{ width: w }} />
+          <ul className="shelf" role="status" aria-label="Loading what's nearby">
+            {[0, 1, 2].map((i) => (
+              <li key={i}><div className="skeleton tag-skel" /></li>
             ))}
+          </ul>
+        )}
+        {popular.state === 'error' && <Banner title="Couldn't load what's nearby." onRetry={load}>{popular.error}</Banner>}
+        {popular.state === 'ok' && popular.rows.length === 0 && (
+          <div className="empty">
+            <img className="hands" src="/items/hands.svg" alt="" />
+            <strong>You're early here.</strong>
+            <p className="muted">Nothing is listed nearby yet. You can still ask for anything above.</p>
           </div>
         )}
-        {popular.state === 'error' && <Banner title="Couldn't load what's popular." onRetry={load}>{popular.error}</Banner>}
-        {popular.state === 'ok' && popular.rows.length === 0 && (
-          <p className="empty-line">Nothing is popular near you yet. You can still ask for anything above.</p>
-        )}
         {popular.state === 'ok' && popular.rows.length > 0 && (
-          <ul className="chips" role="list">
+          <ul className="shelf" role="list">
             {popular.rows.slice(0, 8).map((r) => (
               <li key={r.kind}>
-                <button className="chip chip-pick" onClick={() => go('new', null, { kind: r.kind })}>
-                  {capitalize(r.kind)} <span className="chip-count">{r.owners}</span>
-                  <span className="sr-only"> owners nearby</span>
+                <button className="tag" onClick={() => go('new', null, { kind: r.kind })}>
+                  <ItemArt kind={r.kind} size={100} className="tag-art" />
+                  <span className="tag-title">{capitalize(r.kind)}</span>
+                  <span className="tag-meta">Within a 15-min walk</span>
+                  <span className="tag-perf" aria-hidden="true" />
+                  <span className="tag-foot"><span className="tag-num">{r.owners}</span><span className="muted small">owners nearby</span></span>
                 </button>
               </li>
             ))}
@@ -76,22 +94,18 @@ export default function Home({ me, go }) {
       </section>
 
       <section aria-labelledby="mine-h">
-        <h2 id="mine-h" className="section-h">Your requests</h2>
-        {mine.state === 'loading' && <SkeletonCards count={2} label="Loading your requests" />}
-        {mine.state === 'error' && <Banner title="Couldn't load your requests." onRetry={load}>{mine.error}</Banner>}
+        <h2 id="mine-h" className="section-h">Your asks</h2>
+        {mine.state === 'loading' && <SkeletonCards count={2} label="Loading your asks" />}
+        {mine.state === 'error' && <Banner title="Couldn't load your asks." onRetry={load}>{mine.error}</Banner>}
         {mine.state === 'ok' && mine.rows.length === 0 && (
-          <div className="empty">
-            <ItemIcon kind="" size={52} />
-            <p><strong>No requests yet.</strong></p>
-            <p className="muted small">When you ask for something, you'll see who said yes here.</p>
-          </div>
+          <p className="empty-line">When you ask for something, you'll see who said yes here.</p>
         )}
         {mine.state === 'ok' && mine.rows.length > 0 && (
-          <ul className="stack" role="list">
+          <ul role="list">
             {mine.rows.map((r) => (
               <li key={r.id}>
                 <button className="card card-btn" onClick={() => go('waiting', r.id)}>
-                  <ItemIcon kind={r.kind} />
+                  <ItemArt kind={r.kind} size={52} />
                   <span className="card-main">
                     <span className="card-title">{capitalize(r.kind)}</span>
                     <span className="card-sub">{range(r.starts_at, r.ends_at)}</span>

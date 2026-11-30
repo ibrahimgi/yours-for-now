@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase, rpc } from '../lib/supabase'
-import { aMinute, capitalize, fromLocalInput, isLateNight, money, toLocalInput, withArticle } from '../lib/format'
-import { Screen, Button, Banner } from '../components/ui'
+import { aMinute, capitalize, day, fromLocalInput, isLateNight, money, time, toLocalInput, withArticle } from '../lib/format'
+import { Screen, Button, Banner, ItemArt } from '../components/ui'
 
 const BUDGETS = [
   { label: 'Free only', value: 0 },
@@ -120,37 +120,58 @@ export default function NewRequest({ me, initialKind, go }) {
 
   const fieldError = (f) => (touched || f !== 'kind') && problem && (problem.field === f || (problem.field === 'dates' && (f === 'from' || f === 'until')))
 
+  const bIndex = BUDGETS.findIndex((b) => b.value === budget)
+  const bigBudget = budget === 'any' ? 'Any' : budget === 0 ? 'Free' : money(budget)
+  const hours = start && end && end > start ? Math.round((end - start) / 36e5) : null
+
   return (
-    <Screen title="New request" onBack={() => go('home')}>
+    <Screen title={<>Ask the <em>neighborhood.</em></>} onBack={() => go('home')}>
       <form onSubmit={submit} noValidate className="form">
-        <div className="field">
-          <label htmlFor="kind">What do you need?</label>
-          <input
-            id="kind"
-            list="kinds"
-            value={kind}
-            onChange={(e) => setKind(e.target.value)}
-            placeholder="A projector"
-            autoComplete="off"
-            aria-invalid={touched && !k ? true : undefined}
-            aria-describedby={touched && !k ? 'kind-err' : undefined}
-          />
-          <datalist id="kinds">
-            {[...known].sort().map((x) => (
-              <option key={x} value={capitalize(x)} />
-            ))}
-          </datalist>
-          {touched && !k && <p id="kind-err" className="field-err">Say what you need.</p>}
+        <div className="composer-head">
+          <ItemArt kind={k || 'box'} size={64} />
+          <div className="field" style={{ flex: 1 }}>
+            <label htmlFor="kind">What do you need?</label>
+            <input
+              id="kind"
+              list="kinds"
+              value={kind}
+              onChange={(e) => setKind(e.target.value)}
+              placeholder="A projector"
+              autoComplete="off"
+              aria-invalid={touched && !k ? true : undefined}
+              aria-describedby={touched && !k ? 'kind-err' : undefined}
+            />
+          </div>
+        </div>
+        <datalist id="kinds">
+          {[...known].sort().map((x) => (
+            <option key={x} value={capitalize(x)} />
+          ))}
+        </datalist>
+        {touched && !k && <p id="kind-err" className="field-err">Say what you need.</p>}
+
+        <div className="timeblock" aria-hidden="true">
+          <div className="end">
+            <span className="mono muted">Pick up</span>
+            <span className="big">{start ? time(start).replace(' ', '\u00a0').toUpperCase() : '—'}</span>
+            <span className="sub">{start ? day(start) : 'Pick a time'}</span>
+          </div>
+          {hours != null && <span className="dur">{hours} HRS</span>}
+          <div className="end">
+            <span className="mono muted">Return</span>
+            <span className="big">{end ? time(end).replace(' ', '\u00a0').toUpperCase() : '—'}</span>
+            <span className="sub">{end ? day(end) : 'Pick a time'}</span>
+          </div>
         </div>
 
         <div className="field-pair">
           <div className="field">
-            <label htmlFor="from">From</label>
+            <label htmlFor="from">Pick up</label>
             <input id="from" type="datetime-local" value={from} onChange={(e) => setTimes([e.target.value, until])}
               aria-invalid={fieldError('from') ? true : undefined} aria-describedby={fieldError('from') ? 'date-err' : undefined} />
           </div>
           <div className="field">
-            <label htmlFor="until">Until</label>
+            <label htmlFor="until">Return</label>
             <input id="until" type="datetime-local" value={until} onChange={(e) => setTimes([from, e.target.value])}
               aria-invalid={fieldError('until') ? true : undefined} aria-describedby={fieldError('until') ? 'date-err' : undefined} />
           </div>
@@ -159,21 +180,24 @@ export default function NewRequest({ me, initialKind, go }) {
           <p id="date-err" className="field-err" role="alert">{problem.text}</p>
         )}
 
-        <div className="field">
-          <label htmlFor="budget">Budget for the whole time</label>
-          <div className="select-wrap">
-            <select id="budget" value={budget} onChange={(e) => setBudget(e.target.value === 'any' ? 'any' : Number(e.target.value))}>
-              {BUDGETS.map((b) => (
-                <option key={b.label} value={b.value}>{b.label}</option>
-              ))}
-            </select>
+        <hr className="perf" />
+
+        <div className="budget" role="group" aria-labelledby="budget-l">
+          <span id="budget-l" className="label">Your budget for the whole time</span>
+          <div className="stepper">
+            <button type="button" aria-label="Lower budget" disabled={bIndex <= 0} onClick={() => setBudget(BUDGETS[Math.max(0, bIndex - 1)].value)}>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+            </button>
+            <output aria-live="polite" aria-label={`Budget ${BUDGETS[bIndex]?.label}`}>{bigBudget}</output>
+            <button type="button" aria-label="Raise budget" disabled={bIndex >= BUDGETS.length - 1} onClick={() => setBudget(BUDGETS[Math.min(BUDGETS.length - 1, bIndex + 1)].value)}>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+            </button>
           </div>
+          <OwnerCount check={check} kind={k} budgetCents={budgetCents} onRetry={() => setRetryTick((t) => t + 1)} />
         </div>
 
-        <OwnerCount check={check} kind={k} budgetCents={budgetCents} onRetry={() => setRetryTick((t) => t + 1)} />
-
         {isLateNight() && (
-          <Banner tone="night" title="It's late.">Owners usually answer in the morning. Asking 2 days ahead works best.</Banner>
+          <Banner tone="night" title="It's late.">Owners in quiet hours answer in the morning. Asking a day ahead works best.</Banner>
         )}
 
         <div className="field">
@@ -181,10 +205,10 @@ export default function NewRequest({ me, initialKind, go }) {
           <textarea id="note" rows={2} value={note} onChange={(e) => setNote(e.target.value)}
             placeholder="Needs HDMI. For a club movie night."
             aria-describedby="note-count" aria-invalid={note.length > 140 ? true : undefined} />
-          <p id="note-count" className={`counter ${note.length > 140 ? 'err' : ''}`}>{note.length} of 140</p>
+          <p id="note-count" className={`counter ${note.length > 140 ? 'err' : ''}`}>{note.length} / 140 · owners see this and your building, never your name</p>
         </div>
 
-        {send.state === 'error' && <Banner title="Your request wasn't sent.">{send.error}</Banner>}
+        {send.state === 'error' && <Banner title="Your ask wasn't sent.">{send.error} Nothing was lost.</Banner>}
 
         <div className="sticky-cta">
           {outOfScope ? (
@@ -192,12 +216,12 @@ export default function NewRequest({ me, initialKind, go }) {
               Clothing, makeup, food and anything over $300 stay off Yours for Now, so no owner is asked.
             </Banner>
           ) : (
-            <Button type="submit" loading={send.state === 'saving'} loadingText="Sending…" disabled={!canSend} className="btn-block">
-              {owners > 0 ? `Send to ${asking} owner${asking === 1 ? '' : 's'}` : 'Send request'}
+            <Button type="submit" variant="signal" loading={send.state === 'saving'} loadingText="Sending…" disabled={!canSend} className="btn-block">
+              {owners > 0 ? `Ask the ${asking === 1 ? 'closest owner' : `${asking} closest`}` : 'No one to ask yet'}
             </Button>
           )}
-          {!outOfScope && owners > 3 && (
-            <p className="muted small center">If none of them says yes within an hour, we'll ask the next {Math.min(owners - 3, 3)}.</p>
+          {!outOfScope && (
+            <p className="muted small center">First yes wins. Nothing is charged until you accept an offer.</p>
           )}
         </div>
       </form>
@@ -211,7 +235,7 @@ function OwnerCount({ check, kind, budgetCents, onRetry }) {
   if (check.state === 'loading')
     return (
       <div className="count" aria-live="polite" aria-busy="true">
-        <span className="spinner spinner-dark" aria-hidden="true" /> Checking who's free…
+        <span className="dots" aria-hidden="true"><i /><i /><i /></span> Checking who's free…
       </div>
     )
   if (check.state === 'error')
@@ -226,10 +250,13 @@ function OwnerCount({ check, kind, budgetCents, onRetry }) {
     )
   return (
     <div className="count count-ok" aria-live="polite">
+      <span className="faces" aria-hidden="true">
+        {Array.from({ length: Math.min(check.owners, 4) }).map((_, i) => <i key={i}>{i === 3 && check.owners > 4 ? `+${check.owners - 3}` : ''}</i>)}
+      </span>
       <strong>
-        {check.owners} owner{check.owners === 1 ? '' : 's'} within {aMinute(check.max_walk)} walk {check.owners === 1 ? 'has' : 'have'} {withArticle(kind)} and {check.owners === 1 ? 'is' : 'are'} free then.
+        {check.owners} owner{check.owners === 1 ? '' : 's'} fit{check.owners === 1 ? 's' : ''} this
       </strong>
-      <span>{budgetCents === null ? 'Any price.' : budgetCents === 0 ? 'Free only.' : `All within ${money(budgetCents)} total.`}</span>
+      <span>Within {aMinute(check.max_walk)} walk, free then{budgetCents === null ? '' : budgetCents === 0 ? ', free only' : `, all within ${money(budgetCents)}`}.</span>
     </div>
   )
 }
