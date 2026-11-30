@@ -1,12 +1,26 @@
 import { useCallback, useEffect, useState } from 'react'
+import { ArrowRight, Bell, ChevronRight, MapPin, Search } from 'lucide-react'
 import { supabase, rpc, friendlyError } from '../lib/supabase'
-import { BUILDINGS } from '../lib/personas'
+import { BUILDINGS, PERSONAS } from '../lib/personas'
 import { capitalize, range } from '../lib/format'
-import { Screen, Banner, Pill, SkeletonCards, ItemArt } from '../components/ui'
+import { Card } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Banner, ItemArt, ListSkeleton, PersonAvatar, AvatarStack, Row, SectionTitle, StatusBadge } from '@/components/kit'
 
-// Screen 4: Home. A big "What do you need?" box, shortcuts for things at least
-// 2 owners nearby have (thin supply was our biggest Checkpoint 3 risk), and your
-// recent requests.
+function greeting() {
+  const h = new Date().getHours()
+  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
+}
+
+// Owners shown on a shortcut card: stable, fictional, from the demo cast.
+const LENDERS = PERSONAS.filter((p) => p.role !== 'borrow').map((p) => p.name)
+const lendersFor = (kind, n) => {
+  const seed = [...kind].reduce((a, c) => a + c.charCodeAt(0), 0)
+  return Array.from({ length: Math.min(n, 3) }, (_, i) => LENDERS[(seed + i * 5) % LENDERS.length])
+}
+
+// Screen 4: Home. A search for what you need, shortcuts for things at least
+// 2 owners nearby have (thin supply was our biggest Checkpoint 3 risk), and your asks.
 export default function Home({ me, go }) {
   const [need, setNeed] = useState('')
   const [popular, setPopular] = useState({ state: 'loading', rows: [] })
@@ -37,55 +51,72 @@ export default function Home({ me, go }) {
     go('new', null, need.trim() ? { kind: need.trim() } : null)
   }
 
-  const stamp = new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date())
+  const nearby = popular.rows.reduce((a, r) => a + (r.owners || 0), 0)
 
   return (
-    <Screen
-      hero
-      eyebrow={`${BUILDINGS[me.building]} · ${stamp}`}
-      title={<>Need it once?<br /><em>Borrow it tonight.</em></>}
-    >
-      <form className="askbar" onSubmit={submit} role="search">
-        <label htmlFor="need" className="askbar-label">What do you need, {me.name}?</label>
-        <div className="askbar-row">
-          <input id="need" value={need} onChange={(e) => setNeed(e.target.value)} placeholder="A projector, a dolly…" autoComplete="off" />
-          <button className="askbar-go" type="submit" aria-label="Next">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
+    <section className="flex flex-col gap-7 px-5 pb-8 pt-2">
+      <header className="flex items-center gap-3">
+        <PersonAvatar name={me.name} size={44} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] font-medium text-muted-foreground">{greeting()}</p>
+          <h1 tabIndex={-1} className="text-[22px] font-bold leading-tight tracking-[-0.025em]">Hi, {me.name}</h1>
         </div>
-        <p className="askbar-hint">The 3 closest owners who are free get asked. First yes wins.</p>
-      </form>
+        <span className="flex size-10 items-center justify-center rounded-full border border-border bg-card shadow-xs" aria-hidden="true">
+          <Bell className="size-[18px]" />
+        </span>
+      </header>
+
+      <div className="relative overflow-hidden rounded-[28px] bg-primary p-5 pb-4 text-white shadow-float">
+        <div className="pointer-events-none absolute -right-10 -top-14 size-48 rounded-full bg-aqua/35 blur-2xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-16 -left-6 size-40 rounded-full bg-sun/25 blur-2xl" aria-hidden="true" />
+        <img src="/items/projector.svg" alt="" aria-hidden="true" className="pointer-events-none absolute -right-6 -top-5 w-[148px] rotate-6 drop-shadow-xl" />
+        <p className="relative inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">
+          <MapPin className="size-3.5" /> {BUILDINGS[me.building]}
+        </p>
+        <p className="relative mt-3 max-w-[210px] text-[26px] font-bold leading-[1.08] tracking-[-0.03em]">Need it once? Borrow it tonight.</p>
+        <form onSubmit={submit} role="search" className="relative mt-5">
+          <label htmlFor="need" className="sr-only">What do you need?</label>
+          <div className="flex h-[54px] items-center gap-2 rounded-2xl bg-white pl-4 pr-1.5 text-foreground shadow-[0_8px_24px_-10px_rgb(0_0_0/.35)] focus-within:ring-[3px] focus-within:ring-aqua/60">
+            <Search className="size-5 shrink-0 text-muted-foreground" />
+            <input id="need" value={need} onChange={(e) => setNeed(e.target.value)} placeholder="A projector, a dolly…" autoComplete="off"
+              className="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground/80" />
+            <button type="submit" aria-label="Next" className="flex size-[42px] items-center justify-center rounded-xl bg-tangerine text-[#2b1700] transition-transform active:scale-95">
+              <ArrowRight className="size-5" strokeWidth={2.4} />
+            </button>
+          </div>
+        </form>
+        <p className="relative mt-3 text-xs font-medium text-white/80">The 3 closest owners who are free get asked. First yes wins.</p>
+      </div>
 
       <section aria-labelledby="pop-h">
-        <div className="section-head">
-          <h2 id="pop-h" className="section-h">Lendable near you</h2>
-          <span className="mono muted">15-min walk</span>
-        </div>
+        <SectionTitle id="pop-h" action={popular.state === 'ok' && nearby > 0 ? <span className="text-[13px] font-medium text-muted-foreground">{nearby} lenders · 15-min walk</span> : null}>
+          Lendable near you
+        </SectionTitle>
         {popular.state === 'loading' && (
-          <ul className="shelf" role="status" aria-label="Loading what's nearby">
-            {[0, 1, 2].map((i) => (
-              <li key={i}><div className="skeleton tag-skel" /></li>
-            ))}
-          </ul>
+          <div className="-mx-5 flex gap-3 overflow-hidden px-5" role="status" aria-label="Loading what's nearby">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-[196px] w-[152px] shrink-0 rounded-3xl" />)}
+          </div>
         )}
         {popular.state === 'error' && <Banner title="Couldn't load what's nearby." onRetry={load}>{popular.error}</Banner>}
         {popular.state === 'ok' && popular.rows.length === 0 && (
-          <div className="empty">
-            <img className="hands" src="/items/hands.svg" alt="" />
-            <strong>You're early here.</strong>
-            <p className="muted">Nothing is listed nearby yet. You can still ask for anything above.</p>
-          </div>
+          <Card className="flex flex-col items-center gap-2 px-6 py-7 text-center">
+            <ItemArt kind="box" size={56} />
+            <p className="mt-1 text-[15px] font-semibold">You're early here.</p>
+            <p className="text-[13px] text-muted-foreground">Nothing is listed nearby yet. You can still ask for anything above.</p>
+          </Card>
         )}
         {popular.state === 'ok' && popular.rows.length > 0 && (
-          <ul className="shelf" role="list">
+          <ul className="no-scrollbar -mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2" role="list">
             {popular.rows.slice(0, 8).map((r) => (
-              <li key={r.kind}>
-                <button className="tag" onClick={() => go('new', null, { kind: r.kind })}>
-                  <ItemArt kind={r.kind} size={100} className="tag-art" />
-                  <span className="tag-title">{capitalize(r.kind)}</span>
-                  <span className="tag-meta">Within a 15-min walk</span>
-                  <span className="tag-perf" aria-hidden="true" />
-                  <span className="tag-foot"><span className="tag-num">{r.owners}</span><span className="muted small">owners nearby</span></span>
+              <li key={r.kind} className="snap-start">
+                <button onClick={() => go('new', null, { kind: r.kind })}
+                  className="group flex w-[152px] flex-col rounded-3xl border border-border/70 bg-card p-2 text-left shadow-card transition-shadow hover:shadow-float">
+                  <ItemArt kind={r.kind} size={136} className="rounded-[20px] transition-transform duration-300 group-hover:scale-[1.02]" />
+                  <span className="mt-2.5 px-1.5 text-[15px] font-semibold tracking-[-0.01em]">{capitalize(r.kind)}</span>
+                  <span className="flex items-center justify-between px-1.5 pb-1.5 pt-1.5">
+                    <AvatarStack names={lendersFor(r.kind, r.owners)} total={r.owners} size={22} max={3} />
+                    <span className="text-xs font-medium text-muted-foreground">{r.owners} nearby</span>
+                  </span>
                 </button>
               </li>
             ))}
@@ -94,29 +125,29 @@ export default function Home({ me, go }) {
       </section>
 
       <section aria-labelledby="mine-h">
-        <h2 id="mine-h" className="section-h">Your asks</h2>
-        {mine.state === 'loading' && <SkeletonCards count={2} label="Loading your asks" />}
+        <SectionTitle id="mine-h">Your asks</SectionTitle>
+        {mine.state === 'loading' && <ListSkeleton count={2} label="Loading your asks" />}
         {mine.state === 'error' && <Banner title="Couldn't load your asks." onRetry={load}>{mine.error}</Banner>}
         {mine.state === 'ok' && mine.rows.length === 0 && (
-          <p className="empty-line">When you ask for something, you'll see who said yes here.</p>
+          <Card className="px-4 py-5 text-center text-[13px] text-muted-foreground">When you ask for something, you'll see who said yes here.</Card>
         )}
         {mine.state === 'ok' && mine.rows.length > 0 && (
-          <ul role="list">
-            {mine.rows.map((r) => (
-              <li key={r.id}>
-                <button className="card card-btn" onClick={() => go('waiting', r.id)}>
-                  <ItemArt kind={r.kind} size={52} />
-                  <span className="card-main">
-                    <span className="card-title">{capitalize(r.kind)}</span>
-                    <span className="card-sub">{range(r.starts_at, r.ends_at)}</span>
-                  </span>
-                  <Pill status={r.status} />
-                </button>
-              </li>
-            ))}
-          </ul>
+          <Card className="overflow-hidden p-1.5">
+            <ul role="list" className="divide-y divide-border/70">
+              {mine.rows.map((r) => (
+                <li key={r.id}>
+                  <Row as="button" onClick={() => go('waiting', r.id)} className="rounded-xl p-2.5 transition-colors hover:bg-secondary/70"
+                    leading={<ItemArt kind={r.kind} size={48} />}
+                    title={capitalize(r.kind)}
+                    subtitle={range(r.starts_at, r.ends_at)}
+                    trailing={<span className="flex items-center gap-1"><StatusBadge status={r.status} /><ChevronRight className="size-4 text-muted-foreground/60" /></span>}
+                  />
+                </li>
+              ))}
+            </ul>
+          </Card>
         )}
       </section>
-    </Screen>
+    </section>
   )
 }

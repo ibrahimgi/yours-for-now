@@ -83,7 +83,9 @@ To run your own copy: create a Supabase project, run the five files in the SQL e
 - [Supabase](https://supabase.com) (Postgres, row-level security, Realtime) for the backend, with [supabase-js](https://github.com/supabase/supabase-js)
 - [Vercel](https://vercel.com) and [StackBlitz](https://stackblitz.com) for hosting the preview
 - [Figma](https://figma.com) for the mockups
-- [Fraunces](https://fonts.google.com/specimen/Fraunces), [Inter](https://rsms.me/inter/) and [IBM Plex Mono](https://github.com/IBM/plex), self-hosted with Fontsource
+- [Tailwind CSS v4](https://tailwindcss.com) and [shadcn/ui](https://ui.shadcn.com) components (Button, Card, Badge, Input, Select and others, on [Radix UI](https://www.radix-ui.com) primitives), with [Lucide](https://lucide.dev) icons
+- [Boring Avatars](https://github.com/boringdesigners/boring-avatars) (beam style, in our palette) for every person in the demo
+- [Inter](https://rsms.me/inter/), self-hosted with Fontsource
 - Claude by Anthropic, to help write and check code, SQL and copy
 
 ## Acknowledgments
@@ -93,7 +95,7 @@ To run your own copy: create a Supabase project, run the five files in the SQL e
 - W3C [WCAG 2.1](https://www.w3.org/TR/WCAG21/) and the [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) for accessible forms, radio groups and live regions
 - [Mobbin](https://mobbin.com) for request-and-offer patterns in marketplace apps
 - Stack Overflow answers on formatting local times for `datetime-local` inputs
-- Item drawings are ink illustrations made for this project in Figma (public/items), with simple line icons as a fallback. No outside images.
+- Item drawings are flat illustrations made for this project in Figma (public/items), with simple line icons as a fallback. No outside images.
 - Course materials from COMS W4170 (Class 02 HTML and CSS workshop, and the StackBlitz states pattern from Individual Assignment 3)
 
 ## Team
