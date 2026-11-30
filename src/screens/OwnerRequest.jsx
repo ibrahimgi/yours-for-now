@@ -225,7 +225,7 @@ export default function OwnerRequest({ me, askId, go, switchTo }) {
             )}
           </fieldset>
 
-          <div className="sticky z-10 -mx-5 bg-gradient-to-t from-background from-75% to-background/0 px-5 pb-2 pt-8" style={{ bottom: 'var(--tabbar, 0px)' }}>
+          <div className="pb-2">
             <div className="grid grid-cols-[1fr_1.4fr] gap-2.5">
               <Button variant="secondary" size="lg" loading={save.state === 'saving' && save.kind === 'no'} loadingText="Sending…"
                 disabled={save.state === 'saving'} onClick={() => answer('no')}>

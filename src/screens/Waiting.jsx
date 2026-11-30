@@ -224,7 +224,7 @@ export default function Waiting({ me, requestId, go, switchTo }) {
                       </span>
                     }
                     title={named ? a.people.first_name : `Owner ${a.owner_number}`}
-                    subtitle={<>{a.walk_min} min walk · {totalLabel(a)}{status === 'waiting' && <> · by {time(a.expires_at)}</>}</>}
+                    subtitle={<>{a.walk_min} min walk · {totalLabel(a)}{status === 'waiting' && <> · <span className="whitespace-nowrap">by {time(a.expires_at)}</span></>}</>}
                     trailing={<StatusBadge status={status} />}
                   />
                 </li>
@@ -296,7 +296,7 @@ function YoursCard({ request, accepted, go }) {
           <div className="flex justify-between"><dt className="text-muted-foreground">Deposit, back on return</dt><dd className="num font-semibold">{money(accepted.items.deposit_cents)}</dd></div>
         </dl>
       </Card>
-      <p className="px-1 text-xs leading-relaxed text-muted-foreground">Next in the full app: pay, then pickup photos (B5 and B7 in Figma). Payment isn't part of this build.</p>
+      <p className="px-1 text-xs leading-relaxed text-muted-foreground">Next, you pay and both of you take pickup photos. This demo stops here: payment isn’t part of it.</p>
       <Button variant="secondary" className="w-full" onClick={() => go('home')}>Back to home</Button>
     </div>
   )
@@ -355,7 +355,7 @@ function OfferCard({ ask, request, onAccept, saving, error }) {
 }
 
 // Positions on the radar, as [angle in degrees, distance from centre 0–1].
-const PIN_POS = [[-150, 0.66], [-30, 0.72], [112, 0.9]]
+const PIN_POS = [[-150, 0.66], [-30, 0.72], [100, 0.62]]
 function Radar({ asks, now, quiet, me, kind }) {
   const size = 320
   const c = size / 2

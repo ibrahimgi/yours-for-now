@@ -87,7 +87,7 @@ export default function App({ mode = 'live' }) {
 
   const app = (
     <>
-      <main id="main" ref={scroller} className={cn('relative bg-background', framed ? 'no-scrollbar absolute inset-0 overflow-y-auto pt-[54px]' : 'min-h-dvh pt-2')} style={{ paddingBottom: showTabs ? (framed ? 90 : 96) : framed ? 34 : 24, '--tabbar': framed ? '0px' : showTabs ? '68px' : '0px' }}>
+      <main id="main" ref={scroller} className={cn('relative bg-background', framed ? 'no-scrollbar absolute inset-0 overflow-y-auto pt-[54px]' : 'min-h-dvh pt-2')} style={{ paddingBottom: showTabs ? (framed ? 98 : 104) : framed ? 44 : 32, '--tabbar': framed ? '0px' : showTabs ? '68px' : '0px' }}>
         <div key={routeKey} className="animate-rise">{body}</div>
       </main>
       {showTabs && <TabBar tab={tab} go={go} framed={framed} />}

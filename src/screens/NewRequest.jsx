@@ -237,7 +237,7 @@ export default function NewRequest({ me, initialKind, go }) {
 
         {send.state === 'error' && <Banner title="Your ask wasn't sent.">{send.error} Nothing was lost.</Banner>}
 
-        <div className="sticky z-10 -mx-5 mt-1 bg-gradient-to-t from-background from-75% to-background/0 px-5 pb-3 pt-7" style={{ bottom: 'var(--tabbar, 0px)' }}>
+        <div className="mt-2 pb-2">
           {outOfScope ? (
             <Banner tone="info" title="We don't lend this kind of item.">
               Clothing, makeup, food and anything over $300 stay off Yours for Now, so no owner is asked.
