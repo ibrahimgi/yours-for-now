@@ -1,0 +1,26 @@
+{
+  "name": "yours-for-now",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.5.2",
+    "vite": "^6.3.5"
+  },
+  "description": "Yours for Now: borrow things from neighbors nearby. COMS W4170 Team 15 working prototype (React + Supabase).",
+  "engines": {
+    "node": ">=18"
+  }
+}

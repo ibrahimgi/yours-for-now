@@ -1,0 +1,28 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
+import { liveDatabaseReachable, switchToOffline, wantsOffline } from './lib/supabase'
+
+const root = createRoot(document.getElementById('root'))
+
+function render(mode) {
+  root.render(
+    <StrictMode>
+      <App mode={mode} />
+    </StrictMode>,
+  )
+}
+
+// Start in the offline demo if asked to, or if the live database doesn't answer.
+async function start() {
+  if (wantsOffline()) {
+    switchToOffline()
+    return render('offline')
+  }
+  render('checking')
+  const ok = await liveDatabaseReachable()
+  if (!ok) switchToOffline()
+  render(ok ? 'live' : 'fallback')
+}
+start()
