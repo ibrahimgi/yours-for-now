@@ -56,6 +56,8 @@ export default function App({ mode = 'live' }) {
     })
   }, [])
   useEffect(() => { if (mode !== 'checking') loadBuildings() }, [mode, loadBuildings])
+  // Keep the demo current whatever day it's opened (busy windows, stale asks). Safe to call on every load.
+  useEffect(() => { if (mode === 'live') rpc('demo_refresh').catch(() => {}) }, [mode])
 
   useEffect(() => {
     const onHash = () => setRoute(parseHash())

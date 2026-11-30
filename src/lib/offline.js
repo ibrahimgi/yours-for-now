@@ -229,6 +229,9 @@ const RPC = {
     p.building_id = p_building
     save()
   },
+  demo_refresh() {
+    return { ok: true }
+  },
   demo_reset() {
     db = fresh()
     save()
