@@ -131,8 +131,7 @@ export default function OwnerRequest({ me, askId, go, switchTo }) {
       backLabel="Requests"
       right={!isOpen && live !== 'live' && ask.status === 'yes' ? <Badge variant="urgent">Reconnecting…</Badge> : null}
     >
-      <div className={cn('relative overflow-hidden rounded-[28px] p-5 shadow-float', isOpen || acceptedMe ? 'bg-primary text-white' : 'bg-card text-foreground')}>
-        {(isOpen || acceptedMe) && <div className="pointer-events-none absolute -left-10 -top-16 size-48 rounded-full bg-aqua/35 blur-2xl" aria-hidden="true" />}
+      <div className={cn('relative overflow-hidden rounded-[28px] p-5', isOpen || acceptedMe ? 'bg-primary text-white' : 'bg-card text-foreground')}>
         <div className="relative flex items-start justify-between">
           <div>
             <p className={cn('text-[13px] font-medium', isOpen || acceptedMe ? 'text-white/75' : 'text-muted-foreground')}>You'd earn</p>
@@ -144,7 +143,6 @@ export default function OwnerRequest({ me, askId, go, switchTo }) {
         <p className={cn('relative mt-3 text-[13px]', isOpen || acceptedMe ? 'text-white/80' : 'text-muted-foreground')}>
           {priceLabel(item)} · {money(item.deposit_cents)} deposit held by us
         </p>
-        <ItemArt kind={item.kind} size={96} tile={false} className="absolute -bottom-4 right-2 opacity-95" />
       </div>
 
       <Card className="p-1.5">
@@ -253,7 +251,7 @@ export default function OwnerRequest({ me, askId, go, switchTo }) {
 function Fact({ icon: Icon, label, children }) {
   return (
     <div className="flex items-start gap-3 p-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"><Icon className="size-[18px]" /></span>
+      <Icon className="mt-0.5 size-[18px] shrink-0 text-muted-foreground" />
       <div className="min-w-0">
         <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
         <dd className="mt-0.5 text-[14px] font-medium leading-snug">{children}</dd>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowRight, Bell, ChevronRight, Gamepad2, MapPin, Projector, Search } from 'lucide-react'
+import { ArrowRight, Bell, ChevronRight, MapPin, Search } from 'lucide-react'
 import { supabase, rpc, friendlyError } from '../lib/supabase'
 import { BUILDINGS, PERSONAS } from '../lib/personas'
 import { capitalize, range } from '../lib/format'
@@ -62,22 +62,16 @@ export default function Home({ me, go }) {
           <p className="text-[13px] font-medium text-muted-foreground">{greeting()}</p>
           <h1 tabIndex={-1} className="text-[22px] font-bold leading-tight tracking-[-0.025em]">Hi, {me.name}</h1>
         </div>
-        <span className="flex size-10 items-center justify-center rounded-full border border-border bg-card shadow-xs" aria-hidden="true">
+        <span className="flex size-10 items-center justify-center text-foreground" aria-hidden="true">
           <Bell className="size-[18px]" />
         </span>
       </header>
 
-      <div className="relative overflow-hidden rounded-[28px] bg-primary p-5 pb-4 text-white shadow-float">
-        <div className="pointer-events-none absolute -right-10 -top-14 size-48 rounded-full bg-aqua/35 blur-2xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-16 -left-6 size-40 rounded-full bg-sun/25 blur-2xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute right-3 top-3 h-[86px] w-[96px]" aria-hidden="true">
-          <span className="absolute right-0 top-0 flex size-[56px] rotate-[10deg] items-center justify-center rounded-[18px] bg-white text-[#4338ca] shadow-[0_14px_30px_-12px_rgb(0_0_0/.45)]"><Gamepad2 className="size-7" strokeWidth={1.7} /></span>
-          <span className="absolute bottom-0 left-0 flex size-[46px] -rotate-[8deg] items-center justify-center rounded-[15px] bg-cream text-primary shadow-[0_14px_30px_-12px_rgb(0_0_0/.45)]"><Projector className="size-6" strokeWidth={1.7} /></span>
-        </div>
-        <p className="relative inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">
+      <div className="relative overflow-hidden rounded-[28px] bg-primary p-5 pb-4 text-white">
+        <p className="relative inline-flex items-center gap-1.5 text-xs font-semibold text-white/80">
           <MapPin className="size-3.5" /> {BUILDINGS[me.building]}
         </p>
-        <p className="relative mt-3 max-w-[200px] text-[26px] font-bold leading-[1.08] tracking-[-0.03em]">Need it once? Borrow it tonight.</p>
+        <p className="relative mt-3 max-w-[240px] text-[26px] font-bold leading-[1.08] tracking-[-0.03em]">Need it once? Borrow it tonight.</p>
         <form onSubmit={submit} role="search" className="relative mt-5">
           <label htmlFor="need" className="sr-only">What do you need?</label>
           <div className="flex h-[54px] items-center gap-2 rounded-2xl bg-white pl-4 pr-1.5 text-foreground shadow-[0_8px_24px_-10px_rgb(0_0_0/.35)] focus-within:ring-[3px] focus-within:ring-aqua/60">
@@ -93,20 +87,14 @@ export default function Home({ me, go }) {
       </div>
 
       <button onClick={() => go('new', null, { kind: 'PS5' })}
-        className="group relative flex items-center gap-4 overflow-hidden rounded-3xl bg-[#0e1335] p-4 pr-3 text-left text-white shadow-float transition-transform active:scale-[.99]">
-        <span className="pointer-events-none absolute -left-8 -top-10 size-36 rounded-full bg-tangerine/30 blur-2xl" aria-hidden="true" />
-        <span className="pointer-events-none absolute -bottom-12 right-10 size-32 rounded-full bg-[#7c6cff]/35 blur-2xl" aria-hidden="true" />
-        <span className="relative flex size-[60px] shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15">
-          <Gamepad2 className="size-8 text-sun" strokeWidth={1.6} />
+        className="group flex items-center gap-3 rounded-3xl bg-card p-3 pr-4 text-left shadow-card transition-shadow hover:shadow-float">
+        <img src="/items/ps5.webp" alt="" aria-hidden="true" className="size-[84px] shrink-0 object-contain" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-semibold text-tangerine-ink">GTA 6 is out</span>
+          <span className="mt-0.5 block text-[17px] font-bold leading-tight tracking-[-0.02em]">Borrow a PS5 for the weekend</span>
+          <span className="mt-1 block text-[13px] text-muted-foreground">{ps5 ? `${ps5.owners} neighbors have one` : 'GTA 6 already installed'} · from $20 a night</span>
         </span>
-        <span className="relative min-w-0 flex-1">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-tangerine px-2 py-0.5 text-[11px] font-bold text-[#2b1700]">
-            <span className="size-1.5 rounded-full bg-[#2b1700]" /> Trending · GTA 6 is out
-          </span>
-          <span className="mt-1.5 block text-[17px] font-bold leading-tight tracking-[-0.02em]">Borrow a PS5 for the weekend</span>
-          <span className="mt-0.5 block text-[13px] text-white/70">{ps5 ? `${ps5.owners} nearby with GTA 6 · ` : 'GTA 6 installed · '}from $20 a night</span>
-        </span>
-        <ChevronRight className="relative size-5 shrink-0 text-white/60 transition-transform group-hover:translate-x-0.5" />
+        <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
       </button>
 
       <section aria-labelledby="pop-h">
@@ -132,7 +120,7 @@ export default function Home({ me, go }) {
               <li key={r.kind} className="snap-start">
                 <button onClick={() => go('new', null, { kind: r.kind })}
                   className="group flex w-[152px] flex-col rounded-3xl border border-border/70 bg-card p-2 text-left shadow-card transition-shadow hover:shadow-float">
-                  <ItemArt kind={r.kind} size={136} className="rounded-[20px] transition-transform duration-300 group-hover:scale-[1.02]" />
+                  <span className="flex h-[120px] items-center justify-center"><ItemArt kind={r.kind} size={116} className="transition-transform duration-300 group-hover:scale-[1.03]" /></span>
                   <span className="mt-2.5 px-1.5 text-[15px] font-semibold tracking-[-0.01em]">{capitalize(r.kind)}</span>
                   <span className="flex items-center justify-between px-1.5 pb-1.5 pt-1.5">
                     <AvatarStack names={lendersFor(r.kind, r.owners)} total={r.owners} size={22} max={3} />

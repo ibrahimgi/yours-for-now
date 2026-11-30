@@ -264,7 +264,6 @@ function OwnerCount({ check, kind, budgetCents, onRetry }) {
   if (check.state === 'loading')
     return (
       <div className={cn(box, 'bg-secondary text-muted-foreground')} aria-live="polite" aria-busy="true">
-        <span className="relative flex size-2.5" aria-hidden="true"><span className="absolute inset-0 animate-pulse-ring rounded-full bg-aqua" /><span className="relative size-2.5 rounded-full bg-aqua" /></span>
         Checking who's free…
       </div>
     )

@@ -114,69 +114,35 @@ const STATUS = {
 }
 // Status always says its meaning in words; the colour only backs it up.
 export function StatusBadge({ status, className }) {
-  const [label, variant, live] = STATUS[status] || [status, 'secondary']
+  const [label, variant] = STATUS[status] || [status, 'secondary']
   return (
     <Badge variant={variant} className={className}>
-      {live && (
-        <span className="relative flex size-1.5" aria-hidden="true">
-          <span className="absolute inset-0 animate-pulse-ring rounded-full bg-current" />
-          <span className="relative size-1.5 rounded-full bg-current" />
-        </span>
-      )}
       {label}
     </Badge>
   )
 }
 
-// Item icons: Lucide line icons on a tinted tile. One tint per family so a list scans by colour.
+// Item pictures: small 3D product renders (generated in the Figma file), shown on their own, no tile behind them.
 const ART = [
-  [/ps5|playstation|console|xbox/, Gamepad2, 'bg-[#e9e7ff] text-[#4338ca]'],
-  [/switch|game/, Dices, 'bg-[#e8f4ec] text-[#1f7a44]'],
-  [/projector/, Projector, 'bg-cream-soft text-primary'],
-  [/speaker/, Speaker, 'bg-aqua-soft text-primary'],
-  [/calculator/, Calculator, 'bg-[#eef0ff] text-[#3f4bb8]'],
-  [/dolly|truck|cart/, HandTruck, 'bg-tangerine-soft text-tangerine-ink'],
-  [/camera/, Camera, 'bg-sun-soft text-sun-ink'],
-  [/fog/, CloudFog, 'bg-[#eef1f4] text-[#475569]'],
-  [/ring light/, Aperture, 'bg-sun-soft text-sun-ink'],
-  [/light/, Sparkles, 'bg-sun-soft text-sun-ink'],
-  [/ipad|tablet/, Tablet, 'bg-[#eef0ff] text-[#3f4bb8]'],
-  [/chair/, Armchair, 'bg-tangerine-soft text-tangerine-ink'],
+  [/ps5|playstation|console|xbox/, 'ps5'], [/switch/, 'switch'], [/game/, 'games'], [/projector/, 'projector'],
+  [/speaker/, 'speaker'], [/calculator/, 'calculator'], [/dolly|truck|cart/, 'dolly'], [/camera/, 'camera'],
+  [/fog/, 'fog'], [/ring light/, 'ringlight'], [/light/, 'lights'], [/ipad|tablet/, 'tablet'], [/chair/, 'chairs'],
 ]
-export function iconFor(kind) {
+export function artFor(kind) {
   const k = String(kind || '').toLowerCase()
-  return ART.find(([re]) => re.test(k)) || [null, Package, 'bg-secondary text-primary']
+  return (ART.find(([re]) => re.test(k)) || [null, 'box'])[1]
 }
-export function ItemArt({ kind = '', size = 56, className, tile = true }) {
-  const [, Icon, tint] = iconFor(kind)
-  const radius = Math.round(size * 0.28)
+export function ItemArt({ kind = '', size = 56, className }) {
   return (
-    <span
-      className={cn('relative inline-flex shrink-0 items-center justify-center overflow-hidden', tile ? tint : tint.split(' ').filter((c) => c.startsWith('text-')).join(' '), className)}
-      style={{ width: size, height: size, borderRadius: radius }}
-      aria-hidden="true"
-    >
-      {tile && size >= 96 && <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(255_255_255/.7),transparent_60%)]" />}
-      <Icon className="relative" style={{ width: size * 0.46, height: size * 0.46 }} strokeWidth={size >= 96 ? 1.5 : 1.75} />
-    </span>
+    <img src={`/items/${artFor(kind)}.webp`} alt="" aria-hidden="true" draggable={false} width={size} height={size}
+      className={cn('shrink-0 select-none object-contain', className)} style={{ width: size, height: size }} />
   )
 }
 
+// Connection status only shows up when something is wrong; a working connection needs no badge.
 export function LiveStatus({ status }) {
-  const map = {
-    live: ['Live', 'success'],
-    offline: ['Reconnecting…', 'urgent'],
-  }
-  const [label, variant] = map[status] || ['Connecting…', 'secondary']
-  return (
-    <Badge variant={variant} role="status">
-      <span className="relative flex size-1.5" aria-hidden="true">
-        {status === 'live' && <span className="absolute inset-0 animate-pulse-ring rounded-full bg-aqua" />}
-        <span className={cn('relative size-1.5 rounded-full', status === 'live' ? 'bg-aqua' : 'bg-current')} />
-      </span>
-      {label}
-    </Badge>
-  )
+  if (status !== 'offline') return null
+  return <span role="status" className="text-xs font-medium text-tangerine-ink">Reconnecting…</span>
 }
 
 export function ListSkeleton({ count = 2, label = 'Loading' }) {

@@ -121,13 +121,8 @@
     animation: shimmer 1.4s infinite;
   }
 
-  /* Page background: soft cool wash with a faint teal glow behind the phone */
-  .stage {
-    background:
-      radial-gradient(1200px 700px at 72% 40%, rgb(111 134 255 / .16), transparent 60%),
-      radial-gradient(900px 600px at 10% 90%, rgb(250 217 40 / .10), transparent 60%),
-      #eef1ff;
-  }
+  /* Page background: one flat cool tone */
+  .stage { background: #eef1ff; }
 
   /* iPhone 16 Pro, drawn in CSS: natural titanium band, black bezel, Dynamic Island,
      action button + volume on the left, side button + Camera Control on the right. */

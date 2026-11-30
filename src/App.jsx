@@ -123,8 +123,7 @@ export default function App({ mode = 'live' }) {
 function Splash() {
   return (
     <div className="flex h-[60vh] flex-col items-center justify-center gap-3 text-sm text-muted-foreground" role="status">
-      <span className="relative flex size-3"><span className="absolute inset-0 animate-pulse-ring rounded-full bg-aqua" /><span className="relative size-3 rounded-full bg-aqua" /></span>
-      Connecting to the database…
+            Connecting to the database…
     </div>
   )
 }
@@ -135,7 +134,7 @@ function TabBar({ tab, go, framed }) {
     { id: 'lend', label: 'Lend', Icon: HandHeart, to: 'inbox' },
   ]
   return (
-    <nav aria-label="Sections" className={cn('z-40 border-t border-border/80', framed ? 'bg-card/95' : 'bg-card/90 backdrop-blur-xl', framed ? 'absolute inset-x-0 bottom-0 pb-[26px]' : 'fixed inset-x-0 bottom-0 pb-[max(10px,env(safe-area-inset-bottom))]')}>
+    <nav aria-label="Sections" className={cn('z-40 border-t border-border/80', 'bg-card', framed ? 'absolute inset-x-0 bottom-0 pb-[26px]' : 'fixed inset-x-0 bottom-0 pb-[max(10px,env(safe-area-inset-bottom))]')}>
       <div className="mx-auto grid max-w-md grid-cols-2">
         {items.map(({ id, label, Icon, to }) => {
           const on = tab === id
@@ -186,7 +185,7 @@ function PersonaSelect({ persona, switchTo, className, triggerClassName }) {
 
 function MobileBar({ persona, switchTo, mode, onAbout }) {
   return (
-    <div className="sticky top-0 z-40 border-b border-border/80 bg-card/90 px-4 pb-2.5 pt-[max(10px,env(safe-area-inset-top))] backdrop-blur-xl">
+    <div className="sticky top-0 z-40 border-b border-border/80 bg-card px-4 pb-2.5 pt-[max(10px,env(safe-area-inset-top))]">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <PersonaSelect persona={persona} switchTo={switchTo} triggerClassName="h-12 rounded-xl" />
@@ -210,8 +209,8 @@ function Sheet({ children, onClose }) {
   }, [onClose])
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="About this demo">
-      <div className="absolute inset-0 bg-[#0e1335]/40 backdrop-blur-[2px]" onClick={onClose} />
-      <div ref={ref} className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-card px-5 pb-8 pt-3 shadow-float animate-rise">
+      <div className="absolute inset-0 bg-[#0e1335]/40" onClick={onClose} />
+      <div ref={ref} className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-card px-5 pb-8 pt-3 animate-rise">
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-border" />
         <div className="flex justify-end">
           <Button variant="secondary" size="icon-sm" aria-label="Close" onClick={onClose}><X className="size-4" /></Button>
@@ -252,7 +251,7 @@ function AboutPanel({ persona, switchTo, mode, compact }) {
   const offline = mode === 'fallback' || mode === 'offline'
 
   return (
-    <div className={cn(!compact && 'rounded-[28px] border border-white/70 bg-card/85 p-7 shadow-float backdrop-blur-xl')}>
+    <div className={cn(!compact && 'rounded-[28px] bg-card p-7')}>
       <div className="flex items-center gap-3">
         <Logo />
         <div className="min-w-0">
@@ -279,7 +278,7 @@ function AboutPanel({ persona, switchTo, mode, compact }) {
       <ol className="mt-3 flex flex-col gap-3.5">
         {steps.map((s, i) => (
           <li key={i} className="flex items-start gap-3">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-aqua-soft text-xs font-bold text-primary">{i + 1}</span>
+            <span className="num w-5 shrink-0 pt-px text-sm font-bold text-primary">{i + 1}</span>
             <div className="min-w-0 flex-1">
               <p className="text-[13px] leading-relaxed text-muted-foreground">{s.text}</p>
               {s.action && (
@@ -303,10 +302,9 @@ function AboutPanel({ persona, switchTo, mode, compact }) {
       </ul>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary/70 p-3">
-        <Badge variant={offline ? 'urgent' : 'success'}>
-          <span className={cn('size-1.5 rounded-full', offline ? 'bg-tangerine' : 'bg-aqua')} />
-          {offline ? 'Offline demo' : mode === 'checking' ? 'Connecting…' : 'Live database'}
-        </Badge>
+        <p className={cn('text-xs font-medium', offline ? 'text-tangerine-ink' : 'text-muted-foreground')}>
+          {offline ? 'Offline demo' : mode === 'checking' ? 'Connecting…' : 'Connected to the database'}
+        </p>
         {!confirming ? (
           <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-3 text-xs text-muted-foreground" onClick={() => setConfirming(true)}>
             <RotateCcw className="size-3.5" /> Reset demo data

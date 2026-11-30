@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowRight, Check, Footprints, MapPin, ShieldCheck, Wallet } from 'lucide-react'
+import { ArrowRight, Check, Footprints, ShieldCheck } from 'lucide-react'
 import { supabase, rpc, friendlyError } from '../lib/supabase'
 import { useLiveTable, useNow } from '../lib/hooks'
 import { BUILDINGS, byId } from '../lib/personas'
@@ -274,19 +274,18 @@ export default function Waiting({ me, requestId, go, switchTo }) {
 function YoursCard({ request, accepted, go }) {
   return (
     <div className="flex flex-col gap-3 animate-rise" role="status">
-      <div className="relative overflow-hidden rounded-[28px] bg-primary p-5 text-white shadow-float">
-        <div className="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full bg-aqua/40 blur-2xl" aria-hidden="true" />
+      <div className="relative overflow-hidden rounded-[28px] bg-primary p-5 text-white">
         <div className="relative flex items-start justify-between">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-white text-primary animate-pop"><Check className="size-7" strokeWidth={3} /></span>
+          <span className="text-sm font-semibold text-white/85">Accepted</span>
           <Badge className="bg-sun text-[#2b2300]">Until {day(request.ends_at)}, {time(request.ends_at)}</Badge>
         </div>
         <p className="relative mt-4 text-[30px] font-bold leading-none tracking-[-0.03em]">It's yours.</p>
         <p className="relative mt-2 text-[15px] text-white/85">{accepted.people.first_name} is lending you {withArticle(request.kind)}.</p>
-        <ItemArt kind={request.kind} size={104} tile={false} className="absolute -bottom-3 right-1" />
+        
       </div>
       <Card className="p-4">
         <Row
-          leading={<span className="flex size-10 items-center justify-center rounded-xl bg-aqua-soft text-primary"><MapPin className="size-5" /></span>}
+          leading={<ItemArt kind={request.kind} size={52} />}
           title={`${day(request.pickup_at)} · ${time(request.pickup_at)}`}
           subtitle={`Pick up outside ${BUILDINGS[accepted.people.building_id]} · ${accepted.walk_min} min walk`}
         />
@@ -309,10 +308,10 @@ function OfferCard({ ask, request, onAccept, saving, error }) {
   const name = ask.people.first_name
   return (
     <Card className="overflow-hidden p-0 animate-rise" aria-labelledby={`offer-${ask.id}`} role="article">
-      <div className="flex items-center gap-3 bg-gradient-to-br from-aqua-soft to-card p-4">
+      <div className="flex items-center gap-3 p-4 pb-0">
         <PersonAvatar name={name} size={48} />
         <div className="min-w-0 flex-1">
-          <Badge variant="success" className="mb-1 animate-pop"><Check strokeWidth={3} /> {name} said yes</Badge>
+          <p className="mb-0.5 text-xs font-semibold text-primary">{name} said yes</p>
           <h3 id={`offer-${ask.id}`} className="line-clamp-2 text-[17px] leading-tight font-semibold tracking-[-0.01em]">{ask.items.name}</h3>
           <p className="flex items-center gap-1 text-[13px] text-muted-foreground"><Footprints className="size-3.5" /> {BUILDINGS[ask.people.building_id]} · {ask.walk_min} min walk</p>
         </div>
@@ -323,8 +322,7 @@ function OfferCard({ ask, request, onAccept, saving, error }) {
           <p className="num text-[34px] font-bold leading-none tracking-[-0.04em]">{totalLabel(ask).replace(' total', '')}</p>
           <p className="pb-1 text-xs font-medium text-muted-foreground">{priceLabel(ask.items)}</p>
         </div>
-        <div className="mt-3 flex items-center gap-2 rounded-xl bg-secondary px-3 py-2.5 text-[13px]">
-          <Wallet className="size-4 text-primary" />
+        <div className="mt-3 flex items-center gap-2 border-t border-border/70 pt-3 text-[13px]">
           <span className="flex-1 text-muted-foreground">Deposit, comes back after return</span>
           <span className="num font-semibold">{money(ask.items.deposit_cents)}</span>
         </div>
@@ -360,18 +358,14 @@ function Radar({ asks, now, quiet, me, kind }) {
   const size = 320
   const c = size / 2
   return (
-    <div className="relative mx-auto h-[300px] w-full overflow-hidden bg-[radial-gradient(circle_at_50%_50%,#e3e8ff_0%,#f5f7ff_45%,#fff_75%)]"
+    <div className="relative mx-auto h-[300px] w-full overflow-hidden bg-[#f5f7ff]"
       role="img"
       aria-label={`${asks.length} owners asked: ${asks.map((a) => `${a.status === 'yes' ? a.people.first_name : `owner ${a.owner_number}`} ${a.status === 'waiting' && new Date(a.expires_at) > now ? 'deciding' : a.status}`).join(', ')}`}>
       <div className="absolute left-1/2 top-1/2" style={{ width: size, height: size, marginLeft: -c, marginTop: -c }}>
         {[1, 0.7, 0.4].map((r) => (
           <span key={r} className="absolute rounded-full border border-aqua/30" style={{ inset: `${(1 - r) * c}px` }} />
         ))}
-        {!quiet && (
-          <span className="absolute inset-0 animate-sweep rounded-full" style={{ background: 'conic-gradient(from 0deg, rgb(111 134 255 / 0) 0deg, rgb(111 134 255 / 0) 290deg, rgb(111 134 255 / .28) 360deg)' }} aria-hidden="true" />
-        )}
-        <span className="absolute left-1/2 top-1/2 -ml-[30px] -mt-[30px] size-[60px] rounded-full bg-aqua/25 animate-pulse-ring" aria-hidden="true" />
-        <span className="absolute left-1/2 top-1/2 -ml-[26px] -mt-[26px] rounded-full bg-card p-[3px] shadow-float">
+        <span className="absolute left-1/2 top-1/2 -ml-[26px] -mt-[26px] rounded-full bg-card p-[3px]">
           <PersonAvatar name={me.name} size={46} />
         </span>
         {asks.slice(0, 3).map((a, i) => {
@@ -385,22 +379,20 @@ function Radar({ asks, now, quiet, me, kind }) {
           return (
             <span key={a.id} className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 animate-pop" style={{ left: x, top: y, animationDelay: `${i * 120}ms` }}>
               <span className="relative">
-                {st === 'waiting' && <span className="absolute -inset-1 animate-pulse-ring rounded-full bg-sun/70" aria-hidden="true" />}
-                <span className={cn('relative block rounded-full p-[3px] shadow-card', st === 'yes' ? 'bg-primary' : st === 'waiting' ? 'bg-sun' : 'bg-card')}>
+                <span className={cn('relative block rounded-full p-[3px]', st === 'yes' ? 'bg-primary' : st === 'waiting' ? 'bg-sun' : 'bg-card')}>
                   <PersonAvatar name={st === 'yes' ? a.people.first_name : a.owner_id} size={40} className={cn((st === 'no' || st === 'expired') && 'opacity-40 grayscale')} />
                 </span>
                 {st === 'yes' && (
                   <span className="absolute -bottom-1 -right-1 flex size-5 items-center justify-center rounded-full bg-primary text-white ring-2 ring-card"><Check className="size-3" strokeWidth={3.5} /></span>
                 )}
               </span>
-              <span className={cn('whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold shadow-xs', st === 'yes' ? 'bg-primary text-white' : st === 'waiting' ? 'bg-card text-sun-ink' : 'bg-card/80 text-muted-foreground')}>
+              <span className={cn('whitespace-nowrap text-[11px] font-semibold', st === 'yes' ? 'text-primary' : st === 'waiting' ? 'text-sun-ink' : 'text-muted-foreground')}>
                 {label}
               </span>
             </span>
           )
         })}
       </div>
-      <ItemArt kind={kind} size={58} className="absolute bottom-3 left-3 shadow-card" />
     </div>
   )
 }

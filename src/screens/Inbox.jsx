@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ChevronRight, Clock, Footprints, Inbox as InboxIcon } from 'lucide-react'
+import { ChevronRight, Clock, Footprints } from 'lucide-react'
 import { supabase, friendlyError } from '../lib/supabase'
 import { useLiveTable, useNow } from '../lib/hooks'
 import { BUILDINGS } from '../lib/personas'
@@ -53,18 +53,18 @@ export default function Inbox({ me, go }) {
         <LiveStatus status={live} />
       </header>
 
-      <div className="grid grid-cols-3 gap-2.5">
+      <dl className="grid grid-cols-3 divide-x divide-border">
         {[
           ['Waiting', waiting.length, waiting.length ? 'text-tangerine-ink' : ''],
           ['Said yes', yeses, ''],
           ['Lent', lent, 'text-primary'],
         ].map(([label, n, cls]) => (
-          <Card key={label} className="px-3.5 py-3">
-            <p className="text-xs font-medium text-muted-foreground">{label}</p>
-            <p className={`num mt-1 text-[26px] font-bold leading-none ${cls}`}>{data.state === 'ok' ? n : '–'}</p>
-          </Card>
+          <div key={label} className="px-4 first:pl-0">
+            <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+            <dd className={`num mt-1 text-[26px] font-bold leading-none ${cls}`}>{data.state === 'ok' ? n : '–'}</dd>
+          </div>
         ))}
-      </div>
+      </dl>
 
       {data.state === 'loading' && <ListSkeleton count={3} label="Loading requests" />}
       {data.state === 'error' && <Banner title="Couldn't load your requests." onRetry={load}>{data.error}</Banner>}
@@ -75,7 +75,7 @@ export default function Inbox({ me, go }) {
             <SectionTitle id="wait-h">Waiting on you</SectionTitle>
             {waiting.length === 0 ? (
               <Card className="flex flex-col items-center gap-2 px-6 py-7 text-center">
-                <span className="flex size-14 items-center justify-center rounded-2xl bg-aqua-soft text-primary"><InboxIcon className="size-7" /></span>
+                <ItemArt kind="box" size={72} />
                 <p className="mt-1 text-[15px] font-semibold">Nothing waiting right now.</p>
                 <p className="text-[13px] leading-relaxed text-muted-foreground">When a neighbor needs something you lend, it shows up here. You can say no to anything, no reason needed.</p>
               </Card>
@@ -84,14 +84,10 @@ export default function Inbox({ me, go }) {
                 {waiting.map((a) => (
                   <li key={a.id}>
                     <button onClick={() => go('ask', a.id)}
-                      className="relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl border border-tangerine/40 bg-card p-3.5 text-left shadow-card transition-shadow hover:shadow-float animate-rise">
-                      <span className="absolute inset-y-0 left-0 w-1 bg-tangerine" aria-hidden="true" />
+                      className="relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl bg-card p-3.5 text-left shadow-card transition-shadow hover:shadow-float animate-rise">
                       <ItemArt kind={a.items?.kind} size={56} />
                       <span className="flex min-w-0 flex-1 flex-col gap-1">
-                        <Badge variant="urgent" className="py-0.5">
-                          <span className="relative flex size-1.5"><span className="absolute inset-0 animate-pulse-ring rounded-full bg-tangerine" /><span className="relative size-1.5 rounded-full bg-tangerine" /></span>
-                          New ask · by {time(a.expires_at)}
-                        </Badge>
+                        <span className="text-xs font-semibold text-tangerine-ink">New ask · reply by {time(a.expires_at)}</span>
                         <span className="text-[15px] font-semibold leading-tight tracking-[-0.01em]">Can you lend your {kindLabel(a.items?.kind)}?</span>
                         <span className="flex items-center gap-2 text-[13px] text-muted-foreground">
                           <span className="flex items-center gap-1"><Footprints className="size-3.5" />{a.walk_min} min</span>
