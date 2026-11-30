@@ -210,7 +210,7 @@ function Sheet({ children, onClose }) {
   }, [onClose])
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="About this demo">
-      <div className="absolute inset-0 bg-[#0d1f20]/40 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="absolute inset-0 bg-[#0e1335]/40 backdrop-blur-[2px]" onClick={onClose} />
       <div ref={ref} className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-card px-5 pb-8 pt-3 shadow-float animate-rise">
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-border" />
         <div className="flex justify-end">
@@ -223,12 +223,7 @@ function Sheet({ children, onClose }) {
 }
 
 function Logo() {
-  return (
-    <span className="relative flex size-11 items-center justify-center rounded-[14px] bg-primary shadow-[inset_0_1px_0_rgb(255_255_255/.2)]" aria-hidden="true">
-      <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1 1 0 0 1 0 1.4l-7.1 7.1a1 1 0 0 1-1.4 0L3.5 12.2Z" fill="#32c2b9" /><circle cx="8.3" cy="8.3" r="1.8" fill="#00686c" /></svg>
-      <span className="absolute -right-1 -top-1 size-3.5 rounded-full bg-sun ring-[3px] ring-card" />
-    </span>
-  )
+  return <img src="/brand/app-icon.svg" alt="" aria-hidden="true" className="size-11 rounded-[14px] shadow-[0_6px_16px_-8px_rgb(43_75_255/.6)]" />
 }
 
 function AboutPanel({ persona, switchTo, mode, compact }) {
@@ -252,6 +247,7 @@ function AboutPanel({ persona, switchTo, mode, compact }) {
     { text: <>Send it. The 3 closest owners who are free get asked at once.</> },
     { text: <><b className="font-semibold text-foreground">Switch to Sam</b> and say yes with a few pickup times.</>, action: ['Switch to Sam', () => switchTo('Sam', 'inbox')] },
     { text: <><b className="font-semibold text-foreground">Back as Maya,</b> the offer shows up without a refresh. Accept it.</>, action: ['Back to Maya', () => switchTo('Maya', 'home')] },
+    { text: <><b className="font-semibold text-foreground">Or as Jordan,</b> borrow a PS5 for GTA 6 weekend. Four neighbors have one.</>, action: ['Try a PS5', () => switchTo('Jordan', 'new', { kind: 'PS5' })] },
   ]
   const offline = mode === 'fallback' || mode === 'offline'
 

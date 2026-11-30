@@ -1,42 +1,43 @@
 @import "tailwindcss";
 
-/* shadcn/ui tokens, Yours for Now palette.
-   Teal is the brand. Aqua, sun yellow and tangerine are accents with one job each:
-   aqua = live / nearby, sun = waiting on someone, tangerine = urgent or new. Cream backs item art. */
+/* shadcn/ui tokens, Yours for Now "Cobalt Pop" palette.
+   Cobalt is the brand. Sky, sunshine and coral are accents with one job each:
+   sky = live / nearby, sunshine = waiting on someone, coral = act now or new. Butter backs item art.
+   (Token names --teal/--aqua/--cream/--tangerine are kept from the first palette so class names stay stable.) */
 :root {
   --radius: 1rem;
-  --background: #f3f6f6;
-  --foreground: #0d1f20;
+  --background: #f4f6ff;
+  --foreground: #0e1335;
   --card: #ffffff;
-  --card-foreground: #0d1f20;
+  --card-foreground: #0e1335;
   --popover: #ffffff;
-  --popover-foreground: #0d1f20;
-  --primary: #00686c;
+  --popover-foreground: #0e1335;
+  --primary: #2b4bff;
   --primary-foreground: #ffffff;
-  --secondary: #edf1f1;
-  --secondary-foreground: #0d1f20;
-  --muted: #edf1f1;
-  --muted-foreground: #5a6a6b;
-  --accent: #e3f6f3;
-  --accent-foreground: #00494c;
+  --secondary: #eceffb;
+  --secondary-foreground: #0e1335;
+  --muted: #eceffb;
+  --muted-foreground: #5b6180;
+  --accent: #e3e8ff;
+  --accent-foreground: #1a2fcc;
   --destructive: #c8372b;
   --destructive-foreground: #ffffff;
-  --border: #e2e8e8;
-  --input: #d8e0e0;
-  --ring: #32c2b9;
+  --border: #e2e6f5;
+  --input: #d5dbef;
+  --ring: #6f86ff;
 
-  --teal: #00686c;
-  --teal-deep: #00494c;
-  --aqua: #32c2b9;
-  --aqua-soft: #e3f6f3;
-  --cream: #edecb3;
-  --cream-soft: #f7f6dc;
-  --sun: #fad928;
-  --sun-soft: #fff6cf;
-  --sun-ink: #6e5300;
-  --tangerine: #ff9915;
-  --tangerine-soft: #fff0dc;
-  --tangerine-ink: #8a4700;
+  --teal: #2b4bff;
+  --teal-deep: #1a2fcc;
+  --aqua: #6f86ff;
+  --aqua-soft: #e3e8ff;
+  --cream: #fff1b8;
+  --cream-soft: #fff8dc;
+  --sun: #ffd23f;
+  --sun-soft: #fff4c7;
+  --sun-ink: #6b5200;
+  --tangerine: #ff6b57;
+  --tangerine-soft: #ffe3de;
+  --tangerine-ink: #8a2a1c;
 }
 
 @theme inline {
@@ -98,7 +99,7 @@
     margin: 0;
     font-family: var(--font-sans);
     color: var(--foreground);
-    background: #e9efee;
+    background: #eef1ff;
     -webkit-font-smoothing: antialiased;
     font-feature-settings: "cv11", "ss01";
   }
@@ -123,9 +124,9 @@
   /* Page background: soft cool wash with a faint teal glow behind the phone */
   .stage {
     background:
-      radial-gradient(1200px 700px at 72% 40%, rgb(50 194 185 / .16), transparent 60%),
+      radial-gradient(1200px 700px at 72% 40%, rgb(111 134 255 / .16), transparent 60%),
       radial-gradient(900px 600px at 10% 90%, rgb(250 217 40 / .10), transparent 60%),
-      #e9efee;
+      #eef1ff;
   }
 
   /* iPhone 16 Pro, drawn in CSS: natural titanium band, black bezel, Dynamic Island,
@@ -174,7 +175,7 @@
   .iphone-btn.r { right: -3px; border-radius: 0 2px 2px 0; }
   .iphone-home {
     position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-    width: 138px; height: 5px; border-radius: 999px; background: #0d1f20; z-index: 60; opacity: .9;
+    width: 138px; height: 5px; border-radius: 999px; background: #0e1335; z-index: 60; opacity: .9;
   }
 }
 

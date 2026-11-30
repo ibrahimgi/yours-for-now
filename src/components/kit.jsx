@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import BoringAvatar from 'boring-avatars'
-import { ChevronLeft, CircleCheck, Info, Moon, TriangleAlert } from 'lucide-react'
+import { Aperture, Armchair, Calculator, Camera, ChevronLeft, CircleCheck, CloudFog, Dices, Gamepad2, HandTruck, Info, Moon, Package, Projector, Sparkles, Speaker, Tablet, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 
 // The brand palette, used for every Boring Avatar so people feel part of the product.
-export const AVATAR_COLORS = ['#00686c', '#32c2b9', '#edecb3', '#fad928', '#ff9915']
+export const AVATAR_COLORS = ['#2b4bff', '#ffd23f', '#ff6b57', '#fff1b8', '#6f86ff']
 
 export function PersonAvatar({ name, size = 40, className, ring }) {
   return (
@@ -128,50 +128,38 @@ export function StatusBadge({ status, className }) {
   )
 }
 
-const ART = {
-  projector: 'bg-cream-soft',
-  speaker: 'bg-aqua-soft',
-  calculator: 'bg-[#eef0ff]',
-  dolly: 'bg-tangerine-soft',
-  camera: 'bg-sun-soft',
-  games: 'bg-[#e8f4ec]',
-}
-function artFor(kind) {
+// Item icons: Lucide line icons on a tinted tile. One tint per family so a list scans by colour.
+const ART = [
+  [/ps5|playstation|console|xbox/, Gamepad2, 'bg-[#e9e7ff] text-[#4338ca]'],
+  [/switch|game/, Dices, 'bg-[#e8f4ec] text-[#1f7a44]'],
+  [/projector/, Projector, 'bg-cream-soft text-primary'],
+  [/speaker/, Speaker, 'bg-aqua-soft text-primary'],
+  [/calculator/, Calculator, 'bg-[#eef0ff] text-[#3f4bb8]'],
+  [/dolly|truck|cart/, HandTruck, 'bg-tangerine-soft text-tangerine-ink'],
+  [/camera/, Camera, 'bg-sun-soft text-sun-ink'],
+  [/fog/, CloudFog, 'bg-[#eef1f4] text-[#475569]'],
+  [/ring light/, Aperture, 'bg-sun-soft text-sun-ink'],
+  [/light/, Sparkles, 'bg-sun-soft text-sun-ink'],
+  [/ipad|tablet/, Tablet, 'bg-[#eef0ff] text-[#3f4bb8]'],
+  [/chair/, Armchair, 'bg-tangerine-soft text-tangerine-ink'],
+]
+export function iconFor(kind) {
   const k = String(kind || '').toLowerCase()
-  if (k.includes('game')) return 'games'
-  return Object.keys(ART).find((a) => k.includes(a))
+  return ART.find(([re]) => re.test(k)) || [null, Package, 'bg-secondary text-primary']
 }
-// Flat illustration on a tinted tile for the kinds we have art for; a soft icon tile otherwise.
 export function ItemArt({ kind = '', size = 56, className, tile = true }) {
-  const hit = artFor(kind)
+  const [, Icon, tint] = iconFor(kind)
   const radius = Math.round(size * 0.28)
   return (
     <span
-      className={cn('relative inline-flex shrink-0 items-center justify-center overflow-hidden', tile && (hit ? ART[hit] : 'bg-secondary'), className)}
+      className={cn('relative inline-flex shrink-0 items-center justify-center overflow-hidden', tile ? tint : tint.split(' ').filter((c) => c.startsWith('text-')).join(' '), className)}
       style={{ width: size, height: size, borderRadius: radius }}
       aria-hidden="true"
     >
-      {hit ? (
-        <img src={`/items/${hit}.svg`} alt="" className="size-[118%] max-w-none object-contain" draggable={false} />
-      ) : (
-        <GenericIcon kind={kind} size={size * 0.5} />
-      )}
+      {tile && size >= 96 && <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(255_255_255/.7),transparent_60%)]" />}
+      <Icon className="relative" style={{ width: size * 0.46, height: size * 0.46 }} strokeWidth={size >= 96 ? 1.5 : 1.75} />
     </span>
   )
-}
-
-function GenericIcon({ kind, size }) {
-  const k = String(kind).toLowerCase()
-  const s = { fill: 'none', stroke: '#00686c', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }
-  let body
-  if (k.includes('light') && k.includes('ring')) body = (<><circle cx="20" cy="14" r="9" {...s} /><circle cx="20" cy="14" r="5" {...s} /><path d="M20 23v12M14 35h12" {...s} /></>)
-  else if (k.includes('string')) body = (<><path d="M4 10c6 8 10 8 16 0s10-8 16 0" {...s} /><circle cx="9" cy="21" r="2.5" {...s} /><circle cx="20" cy="16" r="2.5" {...s} /><circle cx="31" cy="21" r="2.5" {...s} /></>)
-  else if (k.includes('switch') || k.includes('console')) body = (<><rect x="4" y="12" width="32" height="17" rx="5" {...s} /><rect x="12" y="15" width="16" height="11" rx="1" {...s} /></>)
-  else if (k.includes('ipad') || k.includes('tablet')) body = (<><rect x="8" y="5" width="24" height="31" rx="3" {...s} /><path d="M18 32h4" {...s} /></>)
-  else if (k.includes('fog')) body = (<><rect x="5" y="20" width="22" height="12" rx="2" {...s} /><path d="M27 24h4M31 20c3 0 3-3 6-3M31 26c3 0 3 3 6 3" {...s} /></>)
-  else if (k.includes('chair')) body = (<path d="M12 5h16v14H12zM12 19l-3 16M28 19l3 16M10 27h20" {...s} />)
-  else body = (<><path d="M6 13 20 6l14 7v15l-14 7-14-7V13Z" {...s} /><path d="M6 13l14 7 14-7M20 20v15" {...s} /></>)
-  return <svg viewBox="0 0 40 40" width={size} height={size}>{body}</svg>
 }
 
 export function LiveStatus({ status }) {

@@ -26,14 +26,16 @@ const ITEMS = [
   [15, 'fog machine', 'Fog machine with remote', 'flat', 1000, 4000], [10, 'folding chairs', '4 folding chairs', 'free', 0, 0],
   [12, 'instant camera', 'Instant camera', 'per_night', 800, 6000], [14, 'instant camera', 'Instant camera with film', 'per_night', 600, 4000],
   [6, 'ipad', 'iPad with Apple Pencil', 'per_night', 1000, 10000], [11, 'ipad', 'iPad', 'per_night', 1200, 10000],
-  [2, 'projector', 'Mini projector with HDMI cable', 'per_night', 1200, 6000], [3, 'projector', 'Portable projector', 'per_night', 1000, 4000],
-  [4, 'projector', 'Projector and pull-down screen', 'flat', 1500, 6000], [5, 'projector', 'HD projector', 'per_night', 800, 4000],
+  [2, 'projector', 'Mini projector with HDMI cable', 'per_night', 1800, 10000], [3, 'projector', 'Portable projector', 'per_night', 1500, 10000],
+  [4, 'projector', 'Projector and pull-down screen', 'flat', 2500, 15000], [5, 'projector', 'HD projector', 'per_night', 1400, 8000],
   [7, 'ring light', 'Ring light with tripod', 'flat', 500, 2000], [9, 'ring light', 'Desk ring light', 'flat', 400, 0],
   [8, 'speaker', 'Bluetooth speaker', 'free', 0, 2000], [6, 'speaker', 'Party speaker', 'flat', 500, 2000],
   [7, 'speaker', 'Waterproof speaker', 'per_night', 500, 2000], [9, 'speaker', 'Small speaker', 'pwyw', 0, 2000],
   [10, 'speaker', 'Speaker with mic', 'flat', 600, 4000], [3, 'string lights', 'Warm string lights', 'free', 0, 0],
   [13, 'string lights', 'String lights, 10 m', 'flat', 300, 0], [11, 'switch', 'Nintendo Switch with 2 controllers', 'per_night', 1000, 8000],
   [12, 'switch', 'Nintendo Switch', 'per_night', 1000, 8000],
+  [8, 'ps5', 'PS5 with GTA 6 and 2 controllers', 'per_night', 2000, 15000], [11, 'ps5', 'PS5 Slim with GTA 6', 'per_night', 2500, 15000],
+  [5, 'ps5', 'PS5 with GTA 6', 'per_night', 2000, 15000], [9, 'ps5', 'PS5 Pro with GTA 6', 'flat', 3000, 20000],
 ].map(([o, kind, name, price_type, price_cents, deposit_cents], i) => ({
   id: `item-${i + 1}`, owner_id: P(o), kind, name, price_type, price_cents, deposit_cents, paused_until: null,
 }))

@@ -78,14 +78,15 @@ export function isLateNight(now = new Date()) {
 
 export function capitalize(s) {
   if (!s) return s
-  const special = { ipad: 'iPad', switch: 'Switch' }
+  const special = { ipad: 'iPad', switch: 'Switch', ps5: 'PS5' }
   if (special[s.toLowerCase()]) return special[s.toLowerCase()]
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
 // Kind as it reads mid-sentence: "projector", "iPad".
 export function kindLabel(kind) {
-  return String(kind || '').toLowerCase() === 'ipad' ? 'iPad' : kind
+  const k = String(kind || '').toLowerCase()
+  return k === 'ipad' ? 'iPad' : k === 'ps5' ? 'PS5' : kind
 }
 
 // "a 6-minute walk", "an 11-minute walk", "an 8-minute walk"

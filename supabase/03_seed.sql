@@ -40,10 +40,10 @@ insert into public.items (owner_id, kind, name, category, price_type, price_cent
   ('aaaaaaaa-0000-4000-8000-000000000014','instant camera','Instant camera with film','Electronics','per_night',600,4000),
   ('aaaaaaaa-0000-4000-8000-000000000006','ipad','iPad with Apple Pencil','Study','per_night',1000,10000),
   ('aaaaaaaa-0000-4000-8000-000000000011','ipad','iPad','Study','per_night',1200,10000),
-  ('aaaaaaaa-0000-4000-8000-000000000002','projector','Mini projector with HDMI cable','Electronics','per_night',1200,6000),
-  ('aaaaaaaa-0000-4000-8000-000000000003','projector','Portable projector','Electronics','per_night',1000,4000),
-  ('aaaaaaaa-0000-4000-8000-000000000004','projector','Projector and pull-down screen','Electronics','flat',1500,6000),
-  ('aaaaaaaa-0000-4000-8000-000000000005','projector','HD projector','Electronics','per_night',800,4000),
+  ('aaaaaaaa-0000-4000-8000-000000000002','projector','Mini projector with HDMI cable','Electronics','per_night',1800,10000),
+  ('aaaaaaaa-0000-4000-8000-000000000003','projector','Portable projector','Electronics','per_night',1500,10000),
+  ('aaaaaaaa-0000-4000-8000-000000000004','projector','Projector and pull-down screen','Electronics','flat',2500,15000),
+  ('aaaaaaaa-0000-4000-8000-000000000005','projector','HD projector','Electronics','per_night',1400,8000),
   ('aaaaaaaa-0000-4000-8000-000000000007','ring light','Ring light with tripod','Electronics','flat',500,2000),
   ('aaaaaaaa-0000-4000-8000-000000000009','ring light','Desk ring light','Electronics','flat',400,0),
   ('aaaaaaaa-0000-4000-8000-000000000008','speaker','Bluetooth speaker','Party and hosting','free',0,2000),
@@ -54,7 +54,11 @@ insert into public.items (owner_id, kind, name, category, price_type, price_cent
   ('aaaaaaaa-0000-4000-8000-000000000003','string lights','Warm string lights','Party and hosting','free',0,0),
   ('aaaaaaaa-0000-4000-8000-000000000013','string lights','String lights, 10 m','Party and hosting','flat',300,0),
   ('aaaaaaaa-0000-4000-8000-000000000011','switch','Nintendo Switch with 2 controllers','Games','per_night',1000,8000),
-  ('aaaaaaaa-0000-4000-8000-000000000012','switch','Nintendo Switch','Games','per_night',1000,8000);
+  ('aaaaaaaa-0000-4000-8000-000000000012','switch','Nintendo Switch','Games','per_night',1000,8000),
+  ('aaaaaaaa-0000-4000-8000-000000000008','ps5','PS5 with GTA 6 and 2 controllers','Games','per_night',2000,15000),
+  ('aaaaaaaa-0000-4000-8000-000000000011','ps5','PS5 Slim with GTA 6','Games','per_night',2500,15000),
+  ('aaaaaaaa-0000-4000-8000-000000000005','ps5','PS5 with GTA 6','Games','per_night',2000,15000),
+  ('aaaaaaaa-0000-4000-8000-000000000009','ps5','PS5 Pro with GTA 6','Games','flat',3000,20000);
 
 -- Priya is busy for the next 3 days, so the "free the whole time" rule has something to filter.
 insert into public.owner_busy (owner_id, starts_at, ends_at) values ('aaaaaaaa-0000-4000-8000-000000000006', now(), now() + interval '3 days');

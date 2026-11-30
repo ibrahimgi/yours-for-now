@@ -13,10 +13,10 @@ import { AvatarStack, Banner, ItemArt, Screen } from '@/components/kit'
 
 const BUDGETS = [
   { label: 'Free only', short: 'Free', value: 0 },
-  { label: 'Up to $5', short: '$5', value: 500 },
   { label: 'Up to $10', short: '$10', value: 1000 },
-  { label: 'Up to $15', short: '$15', value: 1500 },
-  { label: 'Up to $25', short: '$25', value: 2500 },
+  { label: 'Up to $20', short: '$20', value: 2000 },
+  { label: 'Up to $30', short: '$30', value: 3000 },
+  { label: 'Up to $50', short: '$50', value: 5000 },
   { label: 'Any price', short: 'Any', value: 'any' },
 ]
 
@@ -43,9 +43,9 @@ function normalize(kind, known) {
 // Screen 5: New request. What, when, how much, and before you send, how many
 // owners nearby can actually help.
 export default function NewRequest({ me, initialKind, go }) {
-  const [kind, setKind] = useState(initialKind || '')
+  const [kind, setKind] = useState(initialKind ? (initialKind.toLowerCase() === 'ps5' ? 'PS5' : initialKind) : '')
   const [[from, until], setTimes] = useState(defaultTimes)
-  const [budget, setBudget] = useState(1500)
+  const [budget, setBudget] = useState(2000)
   const [note, setNote] = useState('')
   const [known, setKnown] = useState(new Set())
   const [check, setCheck] = useState({ state: 'idle' })
@@ -144,7 +144,7 @@ export default function NewRequest({ me, initialKind, go }) {
               list="kinds"
               value={kind}
               onChange={(e) => setKind(e.target.value)}
-              placeholder="A projector"
+              placeholder="A PS5, a projector"
               autoComplete="off"
               className="h-10 rounded-lg border-0 bg-secondary px-3 text-[17px] font-semibold shadow-none"
               aria-invalid={touched && !k ? true : undefined}
@@ -240,7 +240,7 @@ export default function NewRequest({ me, initialKind, go }) {
         <div className="mt-2 pb-2">
           {outOfScope ? (
             <Banner tone="info" title="We don't lend this kind of item.">
-              Clothing, makeup, food and anything over $300 stay off Yours for Now, so no owner is asked.
+              Clothing, makeup, food and anything worth over $600 stay off Yours for Now, so no owner is asked.
             </Banner>
           ) : (
             <>

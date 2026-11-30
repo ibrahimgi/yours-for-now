@@ -30,7 +30,7 @@ create table public.items (
   category text not null check (category in ('Electronics','Party and hosting','Games','Moving','Study','Other')),
   price_type text not null check (price_type in ('per_night','flat','pwyw','free')),
   price_cents int not null default 0 check (price_cents between 0 and 30000),
-  deposit_cents int not null default 0 check (deposit_cents in (0,2000,4000,6000,8000,10000)),
+  deposit_cents int not null default 0 check (deposit_cents in (0,2000,4000,6000,8000,10000,15000,20000)),
   paused_until timestamptz,
   created_at timestamptz not null default now()
 );

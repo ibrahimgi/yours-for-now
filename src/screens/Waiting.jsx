@@ -360,7 +360,7 @@ function Radar({ asks, now, quiet, me, kind }) {
   const size = 320
   const c = size / 2
   return (
-    <div className="relative mx-auto h-[300px] w-full overflow-hidden bg-[radial-gradient(circle_at_50%_50%,#e3f6f3_0%,#f4fbfa_45%,#fff_75%)]"
+    <div className="relative mx-auto h-[300px] w-full overflow-hidden bg-[radial-gradient(circle_at_50%_50%,#e3e8ff_0%,#f5f7ff_45%,#fff_75%)]"
       role="img"
       aria-label={`${asks.length} owners asked: ${asks.map((a) => `${a.status === 'yes' ? a.people.first_name : `owner ${a.owner_number}`} ${a.status === 'waiting' && new Date(a.expires_at) > now ? 'deciding' : a.status}`).join(', ')}`}>
       <div className="absolute left-1/2 top-1/2" style={{ width: size, height: size, marginLeft: -c, marginTop: -c }}>
@@ -368,7 +368,7 @@ function Radar({ asks, now, quiet, me, kind }) {
           <span key={r} className="absolute rounded-full border border-aqua/30" style={{ inset: `${(1 - r) * c}px` }} />
         ))}
         {!quiet && (
-          <span className="absolute inset-0 animate-sweep rounded-full" style={{ background: 'conic-gradient(from 0deg, rgb(50 194 185 / 0) 0deg, rgb(50 194 185 / 0) 290deg, rgb(50 194 185 / .28) 360deg)' }} aria-hidden="true" />
+          <span className="absolute inset-0 animate-sweep rounded-full" style={{ background: 'conic-gradient(from 0deg, rgb(111 134 255 / 0) 0deg, rgb(111 134 255 / 0) 290deg, rgb(111 134 255 / .28) 360deg)' }} aria-hidden="true" />
         )}
         <span className="absolute left-1/2 top-1/2 -ml-[30px] -mt-[30px] size-[60px] rounded-full bg-aqua/25 animate-pulse-ring" aria-hidden="true" />
         <span className="absolute left-1/2 top-1/2 -ml-[26px] -mt-[26px] rounded-full bg-card p-[3px] shadow-float">

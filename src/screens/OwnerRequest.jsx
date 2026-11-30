@@ -271,7 +271,7 @@ function Ring({ mins }) {
     <span className="relative flex size-[72px] items-center justify-center" role="timer" aria-label={`${mins} minutes left to answer`}>
       <svg width="72" height="72" viewBox="0 0 72 72" className="absolute inset-0 -rotate-90" aria-hidden="true">
         <circle cx="36" cy="36" r={r} fill="none" stroke="rgb(255 255 255 / .18)" strokeWidth="6" />
-        <circle cx="36" cy="36" r={r} fill="none" stroke={urgent ? '#ff9915' : '#fad928'} strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} style={{ transition: 'stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)' }} />
+        <circle cx="36" cy="36" r={r} fill="none" stroke={urgent ? '#ff6b57' : '#ffd23f'} strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} style={{ transition: 'stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)' }} />
       </svg>
       <span className="num flex flex-col items-center text-[20px] font-bold leading-none">
         {mins}
