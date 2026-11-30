@@ -267,7 +267,7 @@ function OfferCard({ ask, request, onAccept, saving, error }) {
         <div className="chips">
           {times.map((t) => (
             <label key={t} className={`chip chip-radio ${pick === t ? 'chip-on' : ''}`}>
-              <input type="radio" name={`pick-${ask.id}`} value={t} checked={pick === t} onChange={() => setPick(t)} />
+              <input type="radio" aria-label={`Pickup at ${time(t)}`} name={`pick-${ask.id}`} value={t} checked={pick === t} onChange={() => setPick(t)} />
               {pick === t && <CheckMark />}
               {time(t)}
             </label>

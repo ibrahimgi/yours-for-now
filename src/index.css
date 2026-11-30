@@ -170,7 +170,7 @@ input[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--
 .skeleton-card { min-height: 68px; }
 .skeleton-icon { width: 44px; height: 44px; border-radius: 12px; margin: 0; }
 @keyframes shimmer { to { background-position: -200% 0; } }
-@media (prefers-reduced-motion: reduce) { .skeleton, .spinner { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .skeleton, .spinner, .live-on .dot { animation: none; } .btn { transition: none; } }
 
 /* ---------- banners ---------- */
 .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; font-size: 14px; }

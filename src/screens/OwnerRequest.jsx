@@ -194,7 +194,7 @@ export default function OwnerRequest({ me, askId, go, switchTo }) {
             <div className="chips">
               {options.map((t) => (
                 <label key={t} className={`chip chip-radio ${picked.includes(t) ? 'chip-on' : ''}`}>
-                  <input type="checkbox" checked={picked.includes(t)} onChange={() => toggle(t)} />
+                  <input type="checkbox" aria-label={`Pickup at ${time(t)}`} checked={picked.includes(t)} onChange={() => toggle(t)} />
                   {picked.includes(t) && <CheckMark />}
                   {time(t)}
                 </label>
