@@ -53,7 +53,7 @@ The three core screens from our Figma prototype, plus Home and the owner's inbox
 | Requests for you (owner inbox) | 10 | Requests waiting for your answer, with the deadline, and earlier ones with their result |
 | Owner request | 10 | Dates, distance, your price, their note, pickup times. Yes, No, Not this week. Shows the result once answered |
 
-**States on every core screen.** Loading (skeletons shaped like the real content), empty, saving ("Sending…", "Accepting…"), success, failure with a plain-language message and Try again, closed or expired, and a live-connection indicator ("Live", "Reconnecting…"). If the live connection drops, the screen checks for changes every 10 seconds instead.
+**States on every core screen.** Loading (skeletons shaped like the real content), empty, saving ("Sending…", "Accepting…"), success, failure with a plain-language message and Try again, closed or expired, and a "Reconnecting…" line that only appears when the live connection drops. If it drops, the screen checks for changes every 10 seconds instead.
 
 **Not in this build** (designed in Figma): Google sign-in limited to @columbia.edu and @barnard.edu (Screen 1), account setup (2), adding an item (3), confirm and pay (7), pickup and return photos (8, 9), loans (11) and owner settings (12).
 
@@ -63,7 +63,7 @@ The backend is a Supabase (Postgres) database. The SQL is in [`supabase/`](supab
 
 1. `01_schema.sql`: tables for buildings, walking times, people, items, busy times, requests and asks. Row-level security is on for every table, with read-only policies.
 2. `02_functions.sql`: the matching rules from our Checkpoint 3 test, as database functions. Keep owners who have the item, are free the whole time, are within a 15-minute walk and fit the budget. Sort by walk, then price. Ask the closest 3. Ask the next 3 after an hour, or as soon as all 3 said no. Asks expire after an hour.
-3. `03_seed.sql`: 3 buildings, 17 people and 29 items.
+3. `03_seed.sql`: 3 buildings, 17 people and 33 items (including four PS5s with GTA 6).
 4. `04_demo_reset.sql` and `05_pickup_time.sql`: the demo reset, and saving the pickup time the borrower picks.
 
 The browser can only **read** tables. Every change goes through a function (`send_request`, `answer_ask`, `accept_offer_at`, `cancel_request`, `ask_more`), which checks the input and who is asking before it writes anything. Realtime is on for `requests` and `asks`, which is how offers appear without a refresh.
@@ -95,7 +95,8 @@ To run your own copy: create a Supabase project, run the five files in the SQL e
 - W3C [WCAG 2.1](https://www.w3.org/TR/WCAG21/) and the [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) for accessible forms, radio groups and live regions
 - [Mobbin](https://mobbin.com) for request-and-offer patterns in marketplace apps
 - Stack Overflow answers on formatting local times for `datetime-local` inputs
-- Item drawings are flat illustrations made for this project in Figma (public/items), with simple line icons as a fallback. No outside images.
+- Item pictures (public/items) are 3D renders generated for this project in Figma from a Dieter Rams × Airbnb icon prompt, with backgrounds removed using rembg (open source). No stock images.
+- Palette after Dieter Rams’ Braun work: warm paper neutrals, charcoal, and one tomato orange for the next action. Logo: a folded hang tag (public/brand).
 - Course materials from COMS W4170 (Class 02 HTML and CSS workshop, and the StackBlitz states pattern from Individual Assignment 3)
 
 ## Team
