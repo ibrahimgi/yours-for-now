@@ -52,6 +52,8 @@ The three core screens from our Figma prototype, plus Home and the owner's inbox
 | Waiting for a yes | 6 | Every owner asked and their answer, live. Offers with pickup times. Accept, cancel. Asks the next owners when everyone said no or an hour has passed |
 | Requests for you (owner inbox) | 10 | Requests waiting for your answer, with the deadline, and earlier ones with their result |
 | Owner request | 10 | Dates, distance, your price, their note, pickup times. Yes, No, Not this week. Shows the result once answered |
+| Lend tab and Add an item | Flow 3 | Borrow, Lend and You tabs for everyone, so a borrower can lend too. Your shelf and stats, and a form to add an item with up to 3 photos, a price type, a price and a deposit |
+| Pickup photos, Notifications, You | Flow 2 (B7) | Three guided pickup photos kept on the loan for both people. A notification list behind the bell. Your building, notification settings and quiet hours |
 
 **States on every core screen.** Loading (skeletons shaped like the real content), empty, saving ("Sending…", "Accepting…"), success, failure with a plain-language message and Try again, closed or expired, and a "Reconnecting…" line that only appears when the live connection drops. If it drops, the screen checks for changes every 10 seconds instead.
 
@@ -65,6 +67,7 @@ The backend is a Supabase (Postgres) database. The SQL is in [`supabase/`](supab
 2. `02_functions.sql`: the matching rules from our Checkpoint 3 test, as database functions. Keep owners who have the item, are free the whole time, are within a 15-minute walk and fit the budget. Sort by walk, then price. Ask the closest 3. Ask the next 3 after an hour, or as soon as all 3 said no. Asks expire after an hour.
 3. `03_seed.sql`: 3 buildings, 17 people and 33 items (including four PS5s with GTA 6).
 4. `04_demo_reset.sql` and `05_pickup_time.sql`: the demo reset, and saving the pickup time the borrower picks.
+5. `06_building_change.sql`, `07_demo_refresh.sql`, `08_add_item.sql`: changing your building, keeping the demo data current on any day (run when the app opens and by a daily Vercel job, `api/keepalive.js`), and adding an item to your shelf.
 
 The browser can only **read** tables. Every change goes through a function (`send_request`, `answer_ask`, `accept_offer_at`, `cancel_request`, `ask_more`), which checks the input and who is asking before it writes anything. Realtime is on for `requests` and `asks`, which is how offers appear without a refresh.
 
@@ -75,7 +78,7 @@ To run your own copy: create a Supabase project, run the five files in the SQL e
 - **No sign-in in the demo.** Anyone with the link can act as any demo person, and the functions trust the person ID they're given. The real app signs in with Google limited to @columbia.edu and @barnard.edu, and the functions use the signed-in user (`auth.uid()`) instead of a passed-in ID.
 - **Asking the next owners runs from the borrower's browser.** When everyone said no or the hour is up, the Waiting screen calls `ask_more`. The real app would run that on a schedule on the server (for example `pg_cron`), so it happens even if the borrower closes the app.
 - **Shared demo data.** Everyone using the demo shares one database, so you may see other testers' requests. **Reset the demo data** clears them.
-- **No notifications.** Owners see requests when they open the app. The real app sends a push notification or a text.
+- **No push alerts yet.** The bell and the You tab show and manage notifications inside the app, but nothing is sent to phones, so owners see requests when they open the app. The real app sends a push notification or a text.
 
 ## Tools we used
 
