@@ -67,7 +67,7 @@ The backend is a Supabase (Postgres) database. The SQL is in [`supabase/`](supab
 2. `02_functions.sql`: the matching rules from our Checkpoint 3 test, as database functions. Keep owners who have the item, are free the whole time, are within a 15-minute walk and fit the budget. Sort by walk, then price. Ask the closest 3. Ask the next 3 after an hour, or as soon as all 3 said no. Asks expire after an hour.
 3. `03_seed.sql`: 3 buildings, 17 people and 33 items (including four PS5s with GTA 6).
 4. `04_demo_reset.sql` and `05_pickup_time.sql`: the demo reset, and saving the pickup time the borrower picks.
-5. `06_building_change.sql`, `07_demo_refresh.sql`, `08_add_item.sql`, `09_test_spaces.sql`: changing your building, keeping the demo data current on any day (run when the app opens and by a daily Vercel job, `api/keepalive.js`), and adding an item to your shelf. 09 gives every browser a private test space.
+5. `06_building_change.sql`, `07_demo_refresh.sql`, `08_add_item.sql`, `09_test_spaces.sql`, `10_shelf_and_quiet_hours.sql`: changing your building, keeping the demo data current on any day (run when the app opens and by a daily Vercel job, `api/keepalive.js`), and adding an item to your shelf. 09 gives every browser a private test space. 10 lets owners remove items from their shelf (with Undo) and makes quiet hours skip them when neighbors ask.
 
 The browser can only **read** tables. Every change goes through a function (`send_request`, `answer_ask`, `accept_offer_at`, `cancel_request`, `ask_more`), which checks the input and who is asking before it writes anything. Realtime is on for `requests` and `asks`, which is how offers appear without a refresh.
 

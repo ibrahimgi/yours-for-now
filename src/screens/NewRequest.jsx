@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Minus, Plus, Footprints, Lock } from 'lucide-react'
-import { supabase, rpc, visibleItems } from '../lib/supabase'
-import { aMinute, capitalize, day, fromLocalInput, isLateNight, money, time, toLocalInput, withArticle } from '../lib/format'
+import { ArrowRight, Minus, Plus, Lock } from 'lucide-react'
+import { rpc } from '../lib/supabase'
+import { capitalize, day, fromLocalInput, isLateNight, money, time, toLocalInput, withArticle } from '../lib/format'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -31,6 +31,19 @@ function defaultTimes() {
   return [toLocalInput(s), toLocalInput(e)]
 }
 
+// "For the weekend": Friday 7 pm to Sunday 6 pm, two nights (a day is 24 hours, so 8 pm would count three). Starts today if it's Friday or Saturday before 5 pm.
+function weekendTimes() {
+  const s = new Date()
+  const d = s.getDay(), h = s.getHours()
+  const startsToday = (d === 5 || d === 6) && h < 17
+  if (!startsToday) s.setDate(s.getDate() + ((5 - d + 7) % 7 || 7))
+  s.setHours(19, 0, 0, 0)
+  const e = new Date(s)
+  e.setDate(e.getDate() + (7 - e.getDay()) % 7)
+  e.setHours(18, 0, 0, 0)
+  return [toLocalInput(s), toLocalInput(e)]
+}
+
 // "Projectors" -> "projector" when we know that kind.
 function normalize(kind, known) {
   const k = kind.trim().toLowerCase().replace(/\s+/g, ' ')
@@ -43,10 +56,11 @@ function normalize(kind, known) {
 
 // Screen 5: New request. What, when, how much, and before you send, how many
 // owners nearby can actually help.
-export default function NewRequest({ me, initialKind, go }) {
+export default function NewRequest({ me, initialKind, initialWhen, go }) {
+  const weekend = initialWhen === 'weekend'
   const [kind, setKind] = useState(initialKind ? (initialKind.toLowerCase() === 'ps5' ? 'PS5' : capitalize(initialKind)) : '')
-  const [[from, until], setTimes] = useState(defaultTimes)
-  const [budget, setBudget] = useState(2000)
+  const [[from, until], setTimes] = useState(weekend ? weekendTimes : defaultTimes)
+  const [budget, setBudget] = useState(weekend ? 5000 : 2000) // two nights at $20 fits in $50
   const [note, setNote] = useState('')
   const [known, setKnown] = useState(new Set())
   const [counts, setCounts] = useState({})
@@ -57,13 +71,13 @@ export default function NewRequest({ me, initialKind, go }) {
   const seq = useRef(0)
 
   useEffect(() => {
-    visibleItems(supabase.from('items').select('kind')).then(({ data }) => {
-      if (!data) return
-      setKnown(new Set(data.map((d) => d.kind.toLowerCase())))
+    rpc('item_kinds').then((rows) => {
+      if (!rows) return
+      setKnown(new Set(rows.map((d) => d.kind)))
       const c = {}
-      for (const d of data) { const x = d.kind.toLowerCase(); c[x] = (c[x] || 0) + 1 }
+      for (const d of rows) c[d.kind] = d.listings
       setCounts(c)
-    })
+    }).catch(() => {})
   }, [])
 
   const k = normalize(kind, known)

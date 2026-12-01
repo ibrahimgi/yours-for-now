@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
-import { BadgeCheck, Check, MapPin } from 'lucide-react'
-import { supabase, rpc, visibleItems } from '../lib/supabase'
+import { useCallback, useEffect, useState } from 'react'
+import { BadgeCheck, Check, ChevronDown, MapPin, Moon, Plus } from 'lucide-react'
+import { rpc } from '../lib/supabase'
+import { readPrefs, writePrefs } from '../lib/prefs'
 import { BUILDINGS, canLend } from '../lib/personas'
 import { capitalize, priceLabel } from '../lib/format'
 import { cn } from '@/lib/utils'
@@ -8,19 +9,12 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Banner, ItemArt, PersonAvatar, SectionTitle } from '@/components/kit'
 
-// Settings live in this browser for the demo (one set per person); the building is saved in the database,
-// because the matching rules use it to work out walking times.
+// Notification choices live in this browser (lib/prefs.js). Quiet hours and the building are saved in the
+// database for this test space, because the matching rules use them.
 function usePrefs(id) {
-  const key = `yfn-prefs-${id}`
-  const defaults = { asks: true, offers: true, texts: false, quiet: true, quietFrom: '23:00', quietTo: '08:00' }
-  const [prefs, setPrefs] = useState(() => {
-    try { return { ...defaults, ...JSON.parse(localStorage.getItem(key) || '{}') } } catch { return defaults }
-  })
-  const set = (patch) => setPrefs((p) => {
-    const next = { ...p, ...patch }
-    try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* storage blocked */ }
-    return next
-  })
+  const [prefs, setPrefs] = useState(() => readPrefs(id))
+  useEffect(() => setPrefs(readPrefs(id)), [id])
+  const set = (patch) => setPrefs((p) => { const next = { ...p, ...patch }; writePrefs(id, next); return next })
   return [prefs, set]
 }
 
@@ -39,19 +33,54 @@ function Toggle({ checked, onChange, label, hint }) {
   )
 }
 
-const HOURS = ['21:00', '22:00', '23:00', '00:00', '07:00', '08:00', '09:00']
-const hourLabel = (h) => { const n = Number(h.slice(0, 2)); return n === 0 ? '12 am' : n < 12 ? `${n} am` : n === 12 ? '12 pm' : `${n - 12} pm` }
+const FROM_HOURS = [21, 22, 23, 0]
+const TO_HOURS = [6, 7, 8, 9]
+const hourLabel = (n) => (n === 0 ? '12 am' : n < 12 ? `${n} am` : n === 12 ? '12 pm' : `${n - 12} pm`)
 
-export default function Profile({ me, onBuildingChange }) {
+function HourSelect({ label, value, options, onChange, disabled }) {
+  return (
+    <span className="relative inline-flex">
+      <select aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))}
+        className="h-11 appearance-none rounded-full border border-input bg-card pl-4 pr-10 text-[15px] font-medium focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60">
+        {options.map((h) => <option key={h} value={h}>{hourLabel(h)}</option>)}
+      </select>
+      <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+    </span>
+  )
+}
+
+export default function Profile({ me, onBuildingChange, go }) {
   const [prefs, set] = usePrefs(me.id)
   const [picking, setPicking] = useState(false)
   const [save, setSave] = useState({ state: 'idle' })
   const [items, setItems] = useState(null)
+  const [itemsError, setItemsError] = useState(null)
+  const [quiet, setQuiet] = useState(null)
+  const [quietSave, setQuietSave] = useState({ state: 'idle' })
 
+  const loadItems = useCallback(() => {
+    setItemsError(null)
+    rpc('shelf', { p_owner: me.id }).then((rows) => setItems(rows || [])).catch((e) => { setItems([]); setItemsError(e.message) })
+  }, [me.id])
+  useEffect(() => { if (canLend(me)) loadItems() }, [me, loadItems])
   useEffect(() => {
-    if (!canLend(me)) return
-    visibleItems(supabase.from('items').select('id, kind, name, price_type, price_cents, deposit_cents').eq('owner_id', me.id)).then(({ data }) => setItems(data || []))
-  }, [me])
+    setQuiet(null)
+    rpc('get_quiet', { p_person: me.id }).then(setQuiet).catch(() => setQuiet({ on: false, from: 23, to: 8, now: false }))
+  }, [me.id])
+
+  const changeQuiet = async (patch) => {
+    const next = { ...quiet, ...patch }
+    setQuiet(next)
+    setQuietSave({ state: 'saving' })
+    try {
+      await rpc('set_quiet', { p_person: me.id, p_on: next.on, p_from: next.from, p_to: next.to })
+      const fresh = await rpc('get_quiet', { p_person: me.id })
+      setQuiet(fresh)
+      setQuietSave({ state: 'done' })
+    } catch (e) {
+      setQuietSave({ state: 'error', error: e.message })
+    }
+  }
 
   const move = async (b) => {
     if (b === me.building) { setPicking(false); return }
@@ -111,51 +140,114 @@ export default function Profile({ me, onBuildingChange }) {
         <Card className="divide-y divide-border/70 px-4 py-0.5">
           {canLend(me) && <Toggle label="New asks for my things" hint="A neighbor wants something you lend." checked={prefs.asks} onChange={(v) => set({ asks: v })} />}
           <Toggle label="Answers to my asks" hint="Someone said yes, or no one was free." checked={prefs.offers} onChange={(v) => set({ offers: v })} />
-          <Toggle label="Text me too" hint="A text if I haven't opened the app in 10 minutes." checked={prefs.texts} onChange={(v) => set({ texts: v })} />
         </Card>
-      </section>
-
-      <section aria-labelledby="quiet-h">
-        <SectionTitle id="quiet-h">Quiet hours</SectionTitle>
-        <Card className="px-4 py-0.5">
-          <Toggle label="Pause asks overnight" hint="No asks reach you, and your own asks wait until morning." checked={prefs.quiet} onChange={(v) => set({ quiet: v })} />
-          {prefs.quiet && (
-            <div className="flex items-center gap-3 border-t border-border/70 py-3.5 text-[15px]">
-              <span className="text-muted-foreground">From</span>
-              <select aria-label="Quiet hours start" value={prefs.quietFrom} onChange={(e) => set({ quietFrom: e.target.value })} className="h-10 rounded-xl border border-input bg-card px-3 font-medium">
-                {HOURS.slice(0, 4).map((h) => <option key={h} value={h}>{hourLabel(h)}</option>)}
-              </select>
-              <span className="text-muted-foreground">to</span>
-              <select aria-label="Quiet hours end" value={prefs.quietTo} onChange={(e) => set({ quietTo: e.target.value })} className="h-10 rounded-xl border border-input bg-card px-3 font-medium">
-                {HOURS.slice(4).map((h) => <option key={h} value={h}>{hourLabel(h)}</option>)}
-              </select>
-            </div>
-          )}
-        </Card>
+        <p className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">These show on the bell and in your notifications. Phone alerts and texts come with the real launch.</p>
       </section>
 
       {canLend(me) && (
-        <section aria-labelledby="items-h">
-          <SectionTitle id="items-h">Things you lend</SectionTitle>
-          <Card className="overflow-hidden p-1.5">
-            {items === null ? <p className="p-3 text-[13px] text-muted-foreground">Loading…</p> : items.length === 0 ? <p className="p-3 text-[13px] text-muted-foreground">Nothing listed yet.</p> : (
-              <ul role="list" className="divide-y divide-border/70">
-                {items.map((i) => (
-                  <li key={i.id} className="flex items-center gap-3 p-2.5">
-                    <ItemArt kind={i.kind} size={48} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-semibold">{capitalize(i.name)}</span>
-                      <span className="block text-[13px] text-muted-foreground">{priceLabel(i)}{i.deposit_cents ? `, $${i.deposit_cents / 100} deposit` : ''}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+        <section aria-labelledby="quiet-h">
+          <SectionTitle id="quiet-h">Quiet hours</SectionTitle>
+          <Card className="px-4 py-0.5">
+            {quiet === null ? <p className="py-4 text-[13px] text-muted-foreground">Loading…</p> : (
+              <>
+                <Toggle label="No asks overnight" hint="Neighbors' asks skip you during these hours and go to the next closest owner." checked={quiet.on} onChange={(v) => changeQuiet({ on: v })} />
+                {quiet.on && (
+                  <div className="flex flex-wrap items-center gap-3 border-t border-border/70 py-3.5 text-[15px]">
+                    <span className="text-muted-foreground">From</span>
+                    <HourSelect label="Quiet hours start" value={quiet.from} options={FROM_HOURS} onChange={(v) => changeQuiet({ from: v })} />
+                    <span className="text-muted-foreground">to</span>
+                    <HourSelect label="Quiet hours end" value={quiet.to} options={TO_HOURS} onChange={(v) => changeQuiet({ to: v })} />
+                  </div>
+                )}
+              </>
             )}
           </Card>
+          <div aria-live="polite">
+            {quietSave.state === 'error' ? <Banner className="mt-3" title="Couldn't save quiet hours.">{quietSave.error}</Banner>
+              : quiet?.on && quiet.now ? <p className="mt-2 flex items-center gap-1.5 px-1 text-[13px] text-foreground"><Moon className="size-3.5" /> Quiet now. New asks skip you until {hourLabel(quiet.to)}.</p>
+              : quietSave.state === 'done' ? <p className="mt-2 px-1 text-[13px] text-muted-foreground">Saved.</p> : null}
+          </div>
+        </section>
+      )}
+
+      {canLend(me) && (
+        <section aria-labelledby="items-h">
+          <SectionTitle id="items-h" action={go && <Button size="sm" variant="secondary" className="h-8 gap-1 px-3 text-xs" onClick={() => go('add')}><Plus className="size-3.5" /> Add</Button>}>Things you lend</SectionTitle>
+          <ShelfList me={me} items={items} onChange={loadItems} />
+          {itemsError && <Banner className="mt-3" title="Couldn't load your shelf." onRetry={loadItems}>{itemsError}</Banner>}
         </section>
       )}
 
       <p className="px-1 text-center text-xs leading-relaxed text-muted-foreground">Sign-in is Google, for @columbia.edu and @barnard.edu. In this demo you switch people from the panel instead.</p>
     </section>
+  )
+}
+
+// Your shelf, with Remove (confirm first) and Undo right after.
+function ShelfList({ me, items, onChange }) {
+  const [confirm, setConfirm] = useState(null)
+  const [busy, setBusy] = useState(null)
+  const [gone, setGone] = useState(null) // the item just removed, for Undo
+  const [error, setError] = useState(null)
+
+  const remove = async (i) => {
+    setBusy(i.id); setError(null)
+    try {
+      await rpc('remove_item', { p_owner: me.id, p_item: i.id })
+      setGone(i); setConfirm(null)
+      onChange()
+    } catch (e) { setError({ id: i.id, message: e.message }) }
+    setBusy(null)
+  }
+  const undo = async () => {
+    const i = gone
+    setBusy(i.id)
+    try { await rpc('restore_item', { p_owner: me.id, p_item: i.id }); setGone(null); onChange() } catch (e) { setError({ id: i.id, message: e.message }) }
+    setBusy(null)
+  }
+
+  if (items === null) return <Card className="p-4"><p className="text-[13px] text-muted-foreground">Loading…</p></Card>
+  return (
+    <Card className="overflow-hidden p-1.5">
+      {items.length === 0 && !gone && <p className="p-3 text-[13px] text-muted-foreground">Nothing listed yet. Add something you only use now and then.</p>}
+      <ul role="list" className="divide-y divide-border/70">
+        {items.map((i) => {
+          const asking = confirm === i.id
+          const paused = i.paused_until && new Date(i.paused_until) > new Date()
+          return (
+            <li key={i.id} className="p-2.5">
+              <div className="flex items-center gap-3">
+                <ItemArt kind={i.kind} size={48} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-semibold">{capitalize(i.name)}</span>
+                  <span className="block text-[13px] text-muted-foreground">
+                    {paused ? `Paused until ${new Date(i.paused_until).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}` : `${priceLabel(i)}${i.deposit_cents ? `, $${i.deposit_cents / 100} deposit` : ''}`}
+                  </span>
+                </span>
+                {!asking && (
+                  <Button variant="ghost" size="sm" className="h-9 shrink-0 px-3 text-[13px] text-muted-foreground hover:text-foreground" onClick={() => { setConfirm(i.id); setError(null) }} aria-label={`Remove ${capitalize(i.name)}`}>Remove</Button>
+                )}
+              </div>
+              {asking && (
+                <div className="mt-2.5 rounded-2xl bg-secondary p-3" role="group" aria-label={`Remove ${capitalize(i.name)}?`}>
+                  <p className="text-[13px] leading-snug text-foreground">Take it off your shelf? Neighbors won't be asked for it, and any waiting asks for it close.</p>
+                  <div className="mt-2.5 flex gap-2">
+                    <Button size="sm" variant="outline" className="h-9 text-[13px]" onClick={() => setConfirm(null)}>Keep it</Button>
+                    <Button size="sm" className="h-9 text-[13px]" onClick={() => remove(i)} loading={busy === i.id} loadingText="Removing…">Remove</Button>
+                  </div>
+                </div>
+              )}
+              {error?.id === i.id && <p className="mt-2 text-[13px] text-destructive" role="alert">{error.message}</p>}
+            </li>
+          )
+        })}
+      </ul>
+      {gone && (
+        <div className="flex items-center gap-3 border-t border-border/70 p-2.5" role="status">
+          <span className="min-w-0 flex-1 text-[13px] text-muted-foreground">{capitalize(gone.name)} removed.</span>
+          <Button size="sm" variant="secondary" className="h-9 text-[13px]" onClick={undo} loading={busy === gone.id} loadingText="Undoing…">Undo</Button>
+        </div>
+      )}
+    </Card>
   )
 }

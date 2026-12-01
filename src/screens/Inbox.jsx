@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Bell, ChevronRight, Clock, Footprints, Plus } from 'lucide-react'
-import { supabase, friendlyError, inSpace, visibleItems } from '../lib/supabase'
+import { supabase, rpc, friendlyError, inSpace } from '../lib/supabase'
 import { useLiveTable, useNow } from '../lib/hooks'
 import { BUILDINGS } from '../lib/personas'
 import { capitalize, kindLabel, priceLabel, range, time, totalLabel } from '../lib/format'
 import { loadPhotos } from '../lib/photos'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Banner, ItemArt, ListSkeleton, LiveStatus, PersonAvatar, Row, SectionTitle, StatusBadge } from '@/components/kit'
 import { useNotifications } from './Notifications'
@@ -18,7 +17,7 @@ export default function Inbox({ me, go }) {
   const notes = useNotifications(me)
   const [shelf, setShelf] = useState(null)
   useEffect(() => {
-    visibleItems(supabase.from('items').select('id, kind, name, price_type, price_cents').eq('owner_id', me.id)).then(({ data }) => setShelf(data || []))
+    rpc('shelf', { p_owner: me.id }).then((rows) => setShelf(rows || [])).catch(() => setShelf([]))
   }, [me.id])
 
   const load = useCallback(async () => {
@@ -79,7 +78,7 @@ export default function Inbox({ me, go }) {
       </dl>
 
       <section aria-labelledby="shelf-h">
-        <SectionTitle id="shelf-h" action={<Button size="sm" variant="secondary" className="h-8 gap-1 px-3 text-xs" onClick={() => go('add')}><Plus className="size-3.5" /> Add an item</Button>}>Your shelf</SectionTitle>
+        <SectionTitle id="shelf-h" action={<span className="flex gap-2">{shelf?.length > 0 && <Button size="sm" variant="ghost" className="h-8 px-3 text-xs" onClick={() => go('you')}>Manage</Button>}<Button size="sm" variant="secondary" className="h-8 gap-1 px-3 text-xs" onClick={() => go('add')}><Plus className="size-3.5" /> Add an item</Button></span>}>Your shelf</SectionTitle>
         {shelf === null ? <ListSkeleton count={1} label="Loading your shelf" /> : shelf.length === 0 ? (
           <Card className="flex items-center gap-3.5 p-4">
             <ItemArt kind="box" size={56} />
@@ -96,7 +95,7 @@ export default function Inbox({ me, go }) {
                 <li key={i.id} className="w-[140px] shrink-0 snap-start rounded-3xl bg-card p-2 shadow-card">
                   <span className="flex h-[96px] items-center justify-center overflow-hidden rounded-2xl">{photo ? <img src={photo} alt="" className="size-full object-cover" /> : <ItemArt kind={i.kind} size={92} />}</span>
                   <span className="mt-2 block truncate px-1 text-sm font-semibold">{capitalize(i.name)}</span>
-                  <span className="block px-1 pb-1 text-xs text-muted-foreground">{priceLabel(i)}</span>
+                  <span className="block px-1 pb-1 text-xs text-muted-foreground">{i.paused_until && new Date(i.paused_until) > new Date() ? 'Paused this week' : priceLabel(i)}</span>
                 </li>
               )
             })}

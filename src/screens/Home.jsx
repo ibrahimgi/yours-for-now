@@ -89,7 +89,7 @@ export default function Home({ me, go }) {
         <p className="relative mt-3 text-xs font-medium text-white/80">The 3 closest owners who are free get asked. First yes wins.</p>
       </div>
 
-      <button onClick={() => go('new', null, { kind: 'PS5' })}
+      <button onClick={() => go('new', null, { kind: 'PS5', when: 'weekend' })}
         className="group flex items-center gap-3 rounded-3xl bg-card p-3 pr-4 text-left shadow-card transition-shadow hover:shadow-float">
         <img src="/items/ps5.webp" alt="" aria-hidden="true" className="size-[84px] shrink-0 object-contain" />
         <span className="min-w-0 flex-1">

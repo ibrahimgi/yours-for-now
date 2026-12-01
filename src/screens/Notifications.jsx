@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { supabase, friendlyError, inSpace } from '../lib/supabase'
 import { canBorrow, canLend } from '../lib/personas'
+import { readPrefs } from '../lib/prefs'
+import { Button } from '@/components/ui/button'
 import { capitalize, day, kindLabel, time, withArticle } from '../lib/format'
 import { Card } from '@/components/ui/card'
 import { Banner, ItemArt, ListSkeleton, Screen } from '@/components/kit'
@@ -16,12 +18,19 @@ function ago(d) {
   return h < 24 ? `${h} h ago` : day(d)
 }
 
-export function useNotifications(me) {
-  const [state, setState] = useState({ state: 'loading', items: [] })
+// When this person last opened the list. Items newer than that get the dot, and so does the bell.
+const seenKey = (id) => `yfn-seen-${id}`
+const lastSeen = (id) => { try { return Number(localStorage.getItem(seenKey(id)) || 0) } catch { return 0 } }
+const markSeen = (id) => { try { localStorage.setItem(seenKey(id), String(Date.now())) } catch { /* storage blocked */ } }
+
+export function useNotifications(me, seenAt) {
+  const [state, setState] = useState({ state: 'loading', items: [], off: false })
   const load = useCallback(async () => {
     const items = []
     try {
-      if (canBorrow(me)) {
+      const prefs = readPrefs(me.id)
+      const since = seenAt ?? lastSeen(me.id)
+      if (canBorrow(me) && prefs.offers) {
         const { data, error } = await inSpace(supabase.from('requests').select('id, kind, status, ends_at, created_at').eq('borrower_id', me.id)).order('created_at', { ascending: false }).limit(15)
         if (error) throw error
         for (const r of data) {
@@ -36,7 +45,7 @@ export function useNotifications(me) {
           if (m) items.push({ id: `r-${r.id}`, kind: r.kind, title: m[0], body: m[1], at: r.created_at, unread: m[2], to: ['waiting', r.id] })
         }
       }
-      if (canLend(me)) {
+      if (canLend(me) && prefs.asks) {
         const { data, error } = await inSpace(supabase.from('asks').select('id, status, expires_at, created_at, requests(kind, status, accepted_ask_id, starts_at), items(kind)').eq('owner_id', me.id)).order('created_at', { ascending: false }).limit(15)
         if (error) throw error
         for (const a of data) {
@@ -47,22 +56,37 @@ export function useNotifications(me) {
         }
       }
       items.sort((x, y) => new Date(y.at) - new Date(x.at))
-      setState({ state: 'ok', items })
+      for (const i of items) i.unread = i.unread && new Date(i.at).getTime() > since
+      setState({ state: 'ok', items, off: !prefs.offers && !(canLend(me) && prefs.asks) })
     } catch (e) {
       setState({ state: 'error', items: [], error: friendlyError(e) })
     }
-  }, [me])
+  }, [me, seenAt])
   useEffect(() => { load() }, [load])
+  useEffect(() => {
+    window.addEventListener('yfn-prefs', load)
+    return () => window.removeEventListener('yfn-prefs', load)
+  }, [load])
   return { ...state, reload: load, unread: state.items.filter((i) => i.unread).length }
 }
 
 export default function Notifications({ me, go }) {
-  const n = useNotifications(me)
+  const seenAt = useRef(lastSeen(me.id)).current // dots show what was new when you opened this
+  const n = useNotifications(me, seenAt)
+  useEffect(() => { markSeen(me.id) }, [me.id])
   return (
     <Screen title="Notifications" onBack={() => go(canBorrow(me) ? 'home' : 'inbox')} backLabel={canBorrow(me) ? 'Home' : 'Requests'}>
       {n.state === 'loading' && <ListSkeleton count={3} label="Loading notifications" />}
       {n.state === 'error' && <Banner title="Couldn't load notifications." onRetry={n.reload}>{n.error}</Banner>}
-      {n.state === 'ok' && n.items.length === 0 && (
+      {n.state === 'ok' && n.items.length === 0 && n.off && (
+        <Card className="flex flex-col items-center gap-2 px-6 py-8 text-center">
+          <ItemArt kind="box" size={72} />
+          <p className="mt-1 text-[15px] font-semibold">Notifications are off.</p>
+          <p className="text-[13px] leading-relaxed text-muted-foreground">Turn them back on in You whenever you like.</p>
+          <Button variant="secondary" size="sm" className="mt-2" onClick={() => go('you')}>Open You</Button>
+        </Card>
+      )}
+      {n.state === 'ok' && n.items.length === 0 && !n.off && (
         <Card className="flex flex-col items-center gap-2 px-6 py-8 text-center">
           <ItemArt kind="box" size={72} />
           <p className="mt-1 text-[15px] font-semibold">You're all caught up.</p>

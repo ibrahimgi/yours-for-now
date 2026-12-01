@@ -4,8 +4,6 @@ import { PERSONAS, BUILDINGS, byName, canBorrow, canLend, startScreen } from './
 import { rpc, supabase, SPACE, shareLink, startOver } from './lib/supabase'
 import { cn } from './lib/utils'
 import { Button } from './components/ui/button'
-import { Badge } from './components/ui/badge'
-import { Separator } from './components/ui/separator'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from './components/ui/select'
 import { PersonAvatar } from './components/kit'
 import { IPhone } from './components/IPhone'
@@ -99,13 +97,13 @@ export default function App({ mode = 'live' }) {
 
   let body
   if (mode === 'checking') body = <Splash />
-  else if (screen === 'new' && canBorrow(persona)) body = <NewRequest key={`${persona.id}-${params.kind || ''}`} me={persona} initialKind={params.kind} go={go} />
+  else if (screen === 'new' && canBorrow(persona)) body = <NewRequest key={`${persona.id}-${params.kind || ''}-${params.when || ''}`} me={persona} initialKind={params.kind} initialWhen={params.when} go={go} />
   else if (screen === 'waiting' && param) body = <Waiting key={param} me={persona} requestId={param} go={go} switchTo={switchTo} />
   else if (screen === 'ask' && param) body = <OwnerRequest key={param} me={persona} askId={param} go={go} switchTo={switchTo} />
   else if (screen === 'add') body = <AddItem key={persona.id} me={persona} go={go} />
   else if (screen === 'pickup' && param) body = <Pickup key={param} me={persona} requestId={param} go={go} />
   else if (screen === 'notifications') body = <Notifications key={persona.id} me={persona} go={go} />
-  else if (screen === 'you') body = <Profile key={persona.id} me={persona} onBuildingChange={(id, b) => setMoved((m) => ({ ...m, [id]: b }))} />
+  else if (screen === 'you') body = <Profile key={persona.id} me={persona} go={go} onBuildingChange={(id, b) => setMoved((m) => ({ ...m, [id]: b }))} />
   else if (screen === 'inbox' && canLend(persona)) body = <Inbox key={persona.id} me={persona} go={go} />
   else body = <Home key={persona.id} me={persona} go={go} />
 
@@ -323,7 +321,7 @@ function AboutPanel({ persona, switchTo, mode, compact, onReset }) {
           </li>
         ))}
       </ol>
-      <button onClick={() => switchTo('Jordan', 'new', { kind: 'PS5' })} className="mt-4 flex items-center gap-3 rounded-2xl bg-secondary p-3 text-left transition-colors hover:bg-secondary/70">
+      <button onClick={() => switchTo('Jordan', 'new', { kind: 'PS5', when: 'weekend' })} className="mt-4 flex items-center gap-3 rounded-2xl bg-secondary p-3 text-left transition-colors hover:bg-secondary/70">
         <img src="/items/ps5.webp" alt="" aria-hidden="true" className="size-12 object-contain" />
         <span className="min-w-0 flex-1 text-[13px] leading-snug"><b className="block text-sm font-semibold">Or borrow a PS5 for GTA 6 weekend</b><span className="text-muted-foreground">As Jordan. Four neighbors have one.</span></span>
         <ArrowRight className="size-4 shrink-0 text-muted-foreground" />

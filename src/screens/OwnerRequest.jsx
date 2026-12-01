@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Banner, ItemArt, PersonAvatar, Screen, TextSkeleton } from '@/components/kit'
+import { Banner, PersonAvatar, Screen, TextSkeleton } from '@/components/kit'
 
 // Screen 10: Owner request. Everything an owner needs to say yes or no in a few
 // seconds, and nothing that says who the borrower is until they accept.

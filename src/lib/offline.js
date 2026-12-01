@@ -51,6 +51,8 @@ function fresh() {
     busy: [{ owner_id: P(6), starts_at: new Date().toISOString(), ends_at: new Date(Date.now() + 72 * HOUR).toISOString() }],
     requests: [],
     asks: [],
+    removed: [], // item ids taken off a shelf
+    quiet: {}, // person id -> { on, from, to }
   }
 }
 
@@ -86,7 +88,15 @@ const outOfScope = (k) => OUT.test(String(k || '').toLowerCase())
 const rental = (type, price, s, e) =>
   type === 'per_night' ? price * Math.max(1, Math.ceil((new Date(e) - new Date(s)) / 864e5)) : type === 'flat' ? price : 0
 const person = (id) => db.people.find((p) => p.id === id)
-const itemFree = (i) => !i.paused_until || new Date(i.paused_until) < new Date()
+const itemVisible = (i) => !(db.removed || []).includes(i.id)
+const itemFree = (i) => itemVisible(i) && (!i.paused_until || new Date(i.paused_until) < new Date())
+// Same as in_quiet() in supabase/10: inside the person's quiet hours, campus time.
+function inQuiet(id) {
+  const q = (db.quiet || {})[id]
+  if (!q || !q.on || q.from === q.to) return false
+  const h = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/New_York' }).format(new Date()))
+  return q.from < q.to ? h >= q.from && h < q.to : h >= q.from || h < q.to
+}
 
 function candidates(borrower, kind, s, e, budget) {
   const b = person(borrower)
@@ -96,7 +106,7 @@ function candidates(borrower, kind, s, e, budget) {
   for (const i of db.items) {
     if (i.kind.toLowerCase() !== k || !itemFree(i)) continue
     const o = person(i.owner_id)
-    if (!o || o.id === b.id || o.paused) continue
+    if (!o || o.id === b.id || o.paused || inQuiet(o.id)) continue
     const walk = WALK[`${b.building_id}|${o.building_id}`]
     if (walk == null || walk > 15) continue
     const total = rental(i.price_type, i.price_cents, s, e)
@@ -238,6 +248,41 @@ const RPC = {
     db.items.push({ id, owner_id: p_owner, kind: k, name: (p_name || '').trim() || k.charAt(0).toUpperCase() + k.slice(1), category: p_category || 'Other', price_type: p_price_type, price_cents: ['per_night', 'flat'].includes(p_price_type) ? p_price_cents : 0, deposit_cents: p_deposit_cents, paused_until: null })
     save()
     return id
+  },
+  shelf({ p_owner }) {
+    return db.items.filter((i) => i.owner_id === p_owner && itemVisible(i)).map((i) => ({
+      id: i.id, kind: i.kind, name: i.name, price_type: i.price_type, price_cents: i.price_cents, deposit_cents: i.deposit_cents,
+      paused_until: i.paused_until && new Date(i.paused_until) > new Date() ? i.paused_until : null, added: !String(i.id).startsWith('item-'),
+    }))
+  },
+  item_kinds() {
+    const c = {}
+    for (const i of db.items) if (itemVisible(i)) { const k = i.kind.toLowerCase(); c[k] = (c[k] || 0) + 1 }
+    return Object.entries(c).map(([kind, listings]) => ({ kind, listings }))
+  },
+  remove_item({ p_owner, p_item }) {
+    const i = db.items.find((x) => x.id === p_item)
+    if (!i || i.owner_id !== p_owner || !itemVisible(i)) fail("That item isn't on your shelf")
+    const out = db.requests.some((r) => r.status === 'accepted' && new Date(r.ends_at) > new Date() && db.asks.find((a) => a.id === r.accepted_ask_id)?.item_id === p_item)
+    if (out) fail("It's out on a loan right now. You can remove it once it's back.")
+    db.removed = [...(db.removed || []), p_item]
+    for (const a of db.asks) if (a.item_id === p_item && a.status === 'waiting') { a.status = 'closed'; emit('asks', a) }
+    save()
+  },
+  restore_item({ p_owner, p_item }) {
+    const i = db.items.find((x) => x.id === p_item)
+    if (!i || i.owner_id !== p_owner) fail("That item isn't yours")
+    db.removed = (db.removed || []).filter((x) => x !== p_item)
+    save()
+  },
+  set_quiet({ p_person, p_on, p_from, p_to }) {
+    if (!person(p_person)) fail('Unknown person')
+    db.quiet = { ...(db.quiet || {}), [p_person]: { on: !!p_on, from: p_from, to: p_to } }
+    save()
+  },
+  get_quiet({ p_person }) {
+    const q = (db.quiet || {})[p_person] || { on: false, from: 23, to: 8 }
+    return { ...q, now: inQuiet(p_person) }
   },
   demo_refresh() {
     return { ok: true }

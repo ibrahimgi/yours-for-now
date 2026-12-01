@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import BoringAvatar from 'boring-avatars'
-import { Aperture, Armchair, Calculator, Camera, ChevronLeft, CircleCheck, CloudFog, Dices, Gamepad2, HandTruck, Info, Moon, Package, Projector, Sparkles, Speaker, Tablet, TriangleAlert } from 'lucide-react'
+import { ChevronLeft, CircleCheck, Info, Moon, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
