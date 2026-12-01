@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Bell, ChevronRight, Clock, Footprints, Plus } from 'lucide-react'
-import { supabase, friendlyError } from '../lib/supabase'
+import { supabase, friendlyError, inSpace, visibleItems } from '../lib/supabase'
 import { useLiveTable, useNow } from '../lib/hooks'
 import { BUILDINGS } from '../lib/personas'
 import { capitalize, kindLabel, priceLabel, range, time, totalLabel } from '../lib/format'
@@ -18,14 +18,14 @@ export default function Inbox({ me, go }) {
   const notes = useNotifications(me)
   const [shelf, setShelf] = useState(null)
   useEffect(() => {
-    supabase.from('items').select('id, kind, name, price_type, price_cents').eq('owner_id', me.id).then(({ data }) => setShelf(data || []))
+    visibleItems(supabase.from('items').select('id, kind, name, price_type, price_cents').eq('owner_id', me.id)).then(({ data }) => setShelf(data || []))
   }, [me.id])
 
   const load = useCallback(async () => {
-    const { data: rows, error } = await supabase
+    const { data: rows, error } = await inSpace(supabase
       .from('asks')
       .select('id, status, walk_min, expires_at, created_at, answered_at, total_cents, requests(id, kind, starts_at, ends_at, status, accepted_ask_id), items(name, kind)')
-      .eq('owner_id', me.id)
+      .eq('owner_id', me.id))
       .order('created_at', { ascending: false })
       .limit(30)
     if (error) setData((d) => ({ ...d, state: d.rows.length ? 'ok' : 'error', error: friendlyError(error) }))

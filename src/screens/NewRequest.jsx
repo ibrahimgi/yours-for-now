@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Minus, Plus, Footprints, Lock } from 'lucide-react'
-import { supabase, rpc } from '../lib/supabase'
+import { supabase, rpc, visibleItems } from '../lib/supabase'
 import { aMinute, capitalize, day, fromLocalInput, isLateNight, money, time, toLocalInput, withArticle } from '../lib/format'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -57,7 +57,7 @@ export default function NewRequest({ me, initialKind, go }) {
   const seq = useRef(0)
 
   useEffect(() => {
-    supabase.from('items').select('kind').then(({ data }) => {
+    visibleItems(supabase.from('items').select('kind')).then(({ data }) => {
       if (!data) return
       setKnown(new Set(data.map((d) => d.kind.toLowerCase())))
       const c = {}

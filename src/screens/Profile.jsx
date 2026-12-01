@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BadgeCheck, Check, MapPin } from 'lucide-react'
-import { supabase, rpc } from '../lib/supabase'
+import { supabase, rpc, visibleItems } from '../lib/supabase'
 import { BUILDINGS, canLend } from '../lib/personas'
 import { capitalize, priceLabel } from '../lib/format'
 import { cn } from '@/lib/utils'
@@ -50,7 +50,7 @@ export default function Profile({ me, onBuildingChange }) {
 
   useEffect(() => {
     if (!canLend(me)) return
-    supabase.from('items').select('id, kind, name, price_type, price_cents, deposit_cents').eq('owner_id', me.id).then(({ data }) => setItems(data || []))
+    visibleItems(supabase.from('items').select('id, kind, name, price_type, price_cents, deposit_cents').eq('owner_id', me.id)).then(({ data }) => setItems(data || []))
   }, [me])
 
   const move = async (b) => {

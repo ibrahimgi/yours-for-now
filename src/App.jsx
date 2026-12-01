@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowRight, ChevronDown, Database, HandHeart, Info, RotateCcw, Search, ShieldCheck, User, X, Zap } from 'lucide-react'
+import { ArrowRight, ChevronDown, Database, HandHeart, Info, Link2, RotateCcw, Search, ShieldCheck, User, Users, X, Zap } from 'lucide-react'
 import { PERSONAS, BUILDINGS, byName, canBorrow, canLend, startScreen } from './lib/personas'
-import { rpc, supabase } from './lib/supabase'
+import { rpc, supabase, SPACE, shareLink, startOver } from './lib/supabase'
 import { cn } from './lib/utils'
 import { Button } from './components/ui/button'
 import { Badge } from './components/ui/badge'
@@ -50,10 +50,14 @@ export default function App({ mode = 'live' }) {
   const scroller = useRef(null)
   const [moved, setMoved] = useState({}) // person id -> building, when someone changed it in You
   const loadBuildings = useCallback(() => {
-    supabase.from('people').select('id, building_id').then(({ data }) => {
+    // Building changes are kept per test space live; the offline backend changes the person directly.
+    const q = supabase.offline
+      ? supabase.from('people').select('id, building_id')
+      : supabase.from('space_buildings').select('person_id, building_id').eq('space', SPACE)
+    q.then(({ data }) => {
       if (!data) return
       const m = {}
-      for (const r of data) { const p = PERSONAS.find((x) => x.id === r.id); if (p && p.building !== r.building_id) m[r.id] = r.building_id }
+      for (const r of data) { const id = r.person_id || r.id; const p = PERSONAS.find((x) => x.id === id); if (p && p.building !== r.building_id) m[id] = r.building_id }
       setMoved(m)
     })
   }, [])
@@ -252,8 +256,11 @@ function AboutPanel({ persona, switchTo, mode, compact, onReset }) {
   const [resetState, setResetState] = useState('idle')
   const [confirming, setConfirming] = useState(false)
   const [more, setMore] = useState(false)
+  const offline = mode === 'fallback' || mode === 'offline'
 
+  // Live: start over means a fresh private space. Offline: the browser copy is reset in place.
   const reset = async () => {
+    if (!offline) { startOver(); return }
     setResetState('saving')
     try {
       await rpc('demo_reset')
@@ -265,15 +272,22 @@ function AboutPanel({ persona, switchTo, mode, compact, onReset }) {
       setResetState('error')
     }
   }
+  const [copied, setCopied] = useState('idle')
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareLink())
+      setCopied('done')
+    } catch {
+      setCopied('manual')
+    }
+  }
 
   const steps = [
-    { text: <><b className="font-semibold text-foreground">As Maya,</b> ask for a projector for tomorrow night. Change the time or budget and watch who fits.</>, action: ['Start as Maya', () => switchTo('Maya', 'new', { kind: 'projector' })] },
+    { text: <><b className="font-semibold text-foreground">As Maya,</b> ask for a projector. Change the time or budget and watch who fits.</>, action: ['Start as Maya', () => switchTo('Maya', 'new', { kind: 'projector' })] },
     { text: <>Send it. The 3 closest owners who are free are asked at once. If they all say no, the next closest are asked.</> },
     { text: <><b className="font-semibold text-foreground">As Sam,</b> say yes and offer a few pickup times.</>, action: ['Switch to Sam', () => switchTo('Sam', 'inbox')] },
     { text: <><b className="font-semibold text-foreground">Back as Maya,</b> the offer is already there. Accept it.</>, action: ['Back to Maya', () => switchTo('Maya', 'home')] },
   ]
-  const offline = mode === 'fallback' || mode === 'offline'
-
   return (
     <div className={cn('flex flex-col', !compact && 'rounded-[28px] bg-card p-7')}>
       <div className="flex items-center gap-3">
@@ -325,23 +339,35 @@ function AboutPanel({ persona, switchTo, mode, compact, onReset }) {
             <li className="flex gap-3"><Database className="mt-0.5 size-4 shrink-0 text-foreground" /><span>A Supabase (Postgres) database runs the matching rules from our Checkpoint 3 test.{offline ? ' It isn’t reachable right now, so an offline copy of the same rules runs in your browser.' : ''}</span></li>
             <li className="flex gap-3"><Zap className="mt-0.5 size-4 shrink-0 text-foreground" /><span>Borrower and owner screens update live, with no refresh.</span></li>
             <li className="flex gap-3"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-foreground" /><span>No sign-in here: you pick who you are. The real app uses Google sign-in for @columbia.edu and @barnard.edu.</span></li>
+            <li className="flex gap-3"><Users className="mt-0.5 size-4 shrink-0 text-foreground" /><span>{offline ? 'Your test stays in this browser.' : 'Your test is private. Nothing you do here shows up for anyone else testing at the same time, and every new visitor starts with a clean copy.'}</span></li>
           </ul>
+          {!offline && (
+            <div className="mt-4 rounded-2xl bg-secondary p-3">
+              <p className="text-xs font-semibold text-foreground">Test on two phones</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">Open this link on the second phone to join the same test, say as Sam while you're Maya here.</p>
+              <Button size="sm" variant="outline" className="mt-2 h-8 gap-1.5 px-3 text-xs" onClick={copyLink}>
+                <Link2 className="size-3.5" /> {copied === 'done' ? 'Link copied' : 'Copy link'}
+              </Button>
+              {copied === 'manual' && <p className="mt-2 break-all text-xs text-foreground" role="status">{shareLink()}</p>}
+              {copied === 'done' && <span className="sr-only" role="status">Link copied</span>}
+            </div>
+          )}
           <div className="mt-4">
             {!confirming ? (
               <Button variant="secondary" size="sm" className="h-8 gap-1.5 px-3 text-xs" onClick={() => setConfirming(true)}>
-                <RotateCcw className="size-3.5" /> Reset demo data
+                <RotateCcw className="size-3.5" /> Start over
               </Button>
             ) : (
               <div className="flex flex-col gap-2 rounded-2xl bg-secondary p-3">
-                <p className="text-xs text-foreground">Close every open request, un-pause all items and move everyone back home?</p>
+                <p className="text-xs text-foreground">{offline ? 'Clear every request in this browser and start again?' : 'Start again with a clean copy of the demo? Your requests here go away. Nobody else is affected.'}</p>
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => setConfirming(false)}>Keep it</Button>
-                  <Button size="sm" className="h-8 text-xs" onClick={reset} loading={resetState === 'saving'} loadingText="Resetting…">Reset</Button>
+                  <Button size="sm" className="h-8 text-xs" onClick={reset} loading={resetState === 'saving'} loadingText="Starting over…">Start over</Button>
                 </div>
               </div>
             )}
-            {resetState === 'done' && <p className="mt-2 text-xs text-foreground" role="status">Demo data reset.</p>}
-            {resetState === 'error' && <p className="mt-2 text-xs text-destructive" role="alert">Couldn't reset. Try again.</p>}
+            {resetState === 'done' && <p className="mt-2 text-xs text-foreground" role="status">Started over.</p>}
+            {resetState === 'error' && <p className="mt-2 text-xs text-destructive" role="alert">Couldn't start over. Try again.</p>}
           </div>
         </div>
       )}

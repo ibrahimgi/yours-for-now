@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
-import { supabase, friendlyError } from '../lib/supabase'
+import { supabase, friendlyError, inSpace } from '../lib/supabase'
 import { canBorrow, canLend } from '../lib/personas'
 import { capitalize, day, kindLabel, time, withArticle } from '../lib/format'
 import { Card } from '@/components/ui/card'
@@ -22,7 +22,7 @@ export function useNotifications(me) {
     const items = []
     try {
       if (canBorrow(me)) {
-        const { data, error } = await supabase.from('requests').select('id, kind, status, ends_at, created_at').eq('borrower_id', me.id).order('created_at', { ascending: false }).limit(15)
+        const { data, error } = await inSpace(supabase.from('requests').select('id, kind, status, ends_at, created_at').eq('borrower_id', me.id)).order('created_at', { ascending: false }).limit(15)
         if (error) throw error
         for (const r of data) {
           const k = kindLabel(r.kind)
@@ -37,7 +37,7 @@ export function useNotifications(me) {
         }
       }
       if (canLend(me)) {
-        const { data, error } = await supabase.from('asks').select('id, status, expires_at, created_at, requests(kind, status, accepted_ask_id, starts_at), items(kind)').eq('owner_id', me.id).order('created_at', { ascending: false }).limit(15)
+        const { data, error } = await inSpace(supabase.from('asks').select('id, status, expires_at, created_at, requests(kind, status, accepted_ask_id, starts_at), items(kind)').eq('owner_id', me.id)).order('created_at', { ascending: false }).limit(15)
         if (error) throw error
         for (const a of data) {
           const k = kindLabel(a.items?.kind || a.requests?.kind)

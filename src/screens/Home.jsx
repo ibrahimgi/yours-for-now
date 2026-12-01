@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowRight, Bell, ChevronRight, MapPin, Search } from 'lucide-react'
-import { supabase, rpc, friendlyError } from '../lib/supabase'
+import { supabase, rpc, friendlyError, inSpace } from '../lib/supabase'
 import { BUILDINGS, PERSONAS } from '../lib/personas'
 import { capitalize, range } from '../lib/format'
 import { Card } from '@/components/ui/card'
@@ -34,10 +34,10 @@ export default function Home({ me, go }) {
     rpc('popular_near', { p_borrower: me.id })
       .then((rows) => setPopular({ state: 'ok', rows: rows || [] }))
       .catch((e) => setPopular({ state: 'error', rows: [], error: e.message }))
-    const { data, error } = await supabase
+    const { data, error } = await inSpace(supabase
       .from('requests')
       .select('id, kind, starts_at, ends_at, status, created_at')
-      .eq('borrower_id', me.id)
+      .eq('borrower_id', me.id))
       .order('created_at', { ascending: false })
       .limit(5)
     if (error) setMine({ state: 'error', rows: [], error: friendlyError(error) })
