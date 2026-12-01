@@ -39,7 +39,7 @@ The demo has no sign-in. Use the **Viewing as** menu beside the phone (at the to
 4. Tap **Answer as Sam** (or pick Sam from the menu). Pick one or more pickup times and tap **Yes, lend it**.
 5. Switch back to **Maya**. The offer is already there, with no refresh. Pick a time and accept it.
 
-Other things to try: have all 3 owners say **No**, and the app asks the next closest owner by itself. Cancel a request. Use **Not this week** as an owner, which pauses that item for 7 days. **Reset the demo data** (left side on a computer, below the phone on a phone) closes every open request.
+Other things to try: have all 3 owners say **No**, and the app asks the next closest owner by itself. Cancel a request. Use **Not this week** as an owner, which pauses that item for 7 days. **Start over** (under "What's real in this demo") gives your browser a fresh copy; nobody else is affected.
 
 ## What we built
 
@@ -67,7 +67,7 @@ The backend is a Supabase (Postgres) database. The SQL is in [`supabase/`](supab
 2. `02_functions.sql`: the matching rules from our Checkpoint 3 test, as database functions. Keep owners who have the item, are free the whole time, are within a 15-minute walk and fit the budget. Sort by walk, then price. Ask the closest 3. Ask the next 3 after an hour, or as soon as all 3 said no. Asks expire after an hour.
 3. `03_seed.sql`: 3 buildings, 17 people and 33 items (including four PS5s with GTA 6).
 4. `04_demo_reset.sql` and `05_pickup_time.sql`: the demo reset, and saving the pickup time the borrower picks.
-5. `06_building_change.sql`, `07_demo_refresh.sql`, `08_add_item.sql`: changing your building, keeping the demo data current on any day (run when the app opens and by a daily Vercel job, `api/keepalive.js`), and adding an item to your shelf.
+5. `06_building_change.sql`, `07_demo_refresh.sql`, `08_add_item.sql`, `09_test_spaces.sql`: changing your building, keeping the demo data current on any day (run when the app opens and by a daily Vercel job, `api/keepalive.js`), and adding an item to your shelf. 09 gives every browser a private test space.
 
 The browser can only **read** tables. Every change goes through a function (`send_request`, `answer_ask`, `accept_offer_at`, `cancel_request`, `ask_more`), which checks the input and who is asking before it writes anything. Realtime is on for `requests` and `asks`, which is how offers appear without a refresh.
 
@@ -77,7 +77,7 @@ To run your own copy: create a Supabase project, run the five files in the SQL e
 
 - **No sign-in in the demo.** Anyone with the link can act as any demo person, and the functions trust the person ID they're given. The real app signs in with Google limited to @columbia.edu and @barnard.edu, and the functions use the signed-in user (`auth.uid()`) instead of a passed-in ID.
 - **Asking the next owners runs from the borrower's browser.** When everyone said no or the hour is up, the Waiting screen calls `ask_more`. The real app would run that on a schedule on the server (for example `pg_cron`), so it happens even if the borrower closes the app.
-- **Shared demo data.** Everyone using the demo shares one database, so you may see other testers' requests. **Reset the demo data** clears them.
+- **Private test spaces instead of accounts.** Each browser gets its own copy of the demo (`09_test_spaces.sql`), so people testing at the same time never see each other's requests and nobody has to reset. **Copy link** under "What's real in this demo" puts a second phone in the same test. Without sign-in, anyone with that link can join that test.
 - **No push alerts yet.** The bell and the You tab show and manage notifications inside the app, but nothing is sent to phones, so owners see requests when they open the app. The real app sends a push notification or a text.
 
 ## Tools we used
