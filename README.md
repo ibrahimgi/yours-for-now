@@ -61,7 +61,7 @@ The three core screens from our Figma prototype, plus Home and the owner's inbox
 
 ## How the backend works
 
-The backend is a Supabase (Postgres) database. The SQL is in [`supabase/`](supabase/), in the order to run it:
+The backend is a Supabase (Postgres) database. As the Checkpoint 5 handout lays out, teams can use Supabase instead of Firebase, and this section documents our setup. The SQL is in [`supabase/`](supabase/), in the order to run it:
 
 1. `01_schema.sql`: tables for buildings, walking times, people, items, busy times, requests and asks. Row-level security is on for every table, with read-only policies.
 2. `02_functions.sql`: the matching rules from our Checkpoint 3 test, as database functions. Keep owners who have the item, are free the whole time, are within a 15-minute walk and fit the budget. Sort by walk, then price. Ask the closest 3. Ask the next 3 after an hour, or as soon as all 3 said no. Asks expire after an hour.
