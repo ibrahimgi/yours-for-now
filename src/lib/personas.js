@@ -7,7 +7,7 @@ const id = (n) => `aaaaaaaa-0000-4000-8000-0000000000${String(n).padStart(2, '0'
 export const BUILDINGS = { cl: '99 Claremont', jj: 'John Jay', sz: 'Sulzberger' }
 
 export const PERSONAS = [
-  { id: id(1), name: 'Maya', building: 'cl', role: 'borrow', blurb: 'Mostly borrows' },
+  { id: id(1), name: 'Julia', building: 'cl', role: 'borrow', blurb: 'Mostly borrows' },
   { id: id(16), name: 'Jordan', building: 'jj', role: 'borrow', blurb: 'Mostly borrows' },
   { id: id(17), name: 'Alex', building: 'sz', role: 'borrow', blurb: 'Mostly borrows' },
   { id: id(2), name: 'Sam', building: 'cl', role: 'both', blurb: 'Lends a projector' },
@@ -27,8 +27,12 @@ export const PERSONAS = [
 ]
 
 export const byId = (pid) => PERSONAS.find((p) => p.id === pid)
-export const byName = (name) =>
-  PERSONAS.find((p) => p.name.toLowerCase() === String(name || '').toLowerCase())
+// Older links used #/maya/..., before the main borrower was renamed Julia.
+const ALIASES = { maya: 'julia' }
+export const byName = (name) => {
+  const n = String(name || '').toLowerCase()
+  return PERSONAS.find((p) => p.name.toLowerCase() === (ALIASES[n] || n))
+}
 
 // Everyone can borrow and lend. The role only says where a person starts (their main use in the demo).
 export const canBorrow = (p) => !!p

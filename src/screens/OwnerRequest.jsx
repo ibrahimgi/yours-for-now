@@ -165,9 +165,9 @@ export default function OwnerRequest({ me, askId, go, switchTo }) {
 
       {acceptedMe && (
         <Card className="flex items-start gap-3 p-4">
-          <PersonAvatar name={request.people.first_name} size={44} />
+          <PersonAvatar name={byId(request.borrower_id)?.name || request.people.first_name} size={44} />
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-semibold">{request.people.first_name} accepted.</p>
+            <p className="text-[15px] font-semibold">{byId(request.borrower_id)?.name || request.people.first_name} accepted.</p>
             <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">Pickup at {time(request.pickup_at)} on {day(request.pickup_at)}. Meet in a public place: the lobby once the front desk says yes, otherwise outside the main entrance.</p>
           </div>
         </Card>

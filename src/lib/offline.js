@@ -11,7 +11,7 @@ const P = (n) => `aaaaaaaa-0000-4000-8000-0000000000${String(n).padStart(2, '0')
 const WALK = { 'cl|cl': 1, 'jj|jj': 1, 'sz|sz': 1, 'cl|sz': 6, 'sz|cl': 6, 'cl|jj': 11, 'jj|cl': 11, 'sz|jj': 7, 'jj|sz': 7 }
 
 const PEOPLE = [
-  [1, 'Maya', 'cl', 'borrow'], [2, 'Sam', 'cl', 'both'], [3, 'Dana', 'cl', 'lend'], [4, 'Leo', 'sz', 'lend'],
+  [1, 'Julia', 'cl', 'borrow'], [2, 'Sam', 'cl', 'both'], [3, 'Dana', 'cl', 'lend'], [4, 'Leo', 'sz', 'lend'],
   [5, 'Omar', 'jj', 'both'], [6, 'Priya', 'jj', 'lend'], [7, 'Grace', 'sz', 'lend'], [8, 'Jun', 'cl', 'both'],
   [9, 'Zoe', 'cl', 'lend'], [10, 'Ben', 'jj', 'lend'], [11, 'Theo', 'cl', 'both'], [12, 'Ava', 'jj', 'lend'],
   [13, 'Lila', 'sz', 'lend'], [14, 'Mia', 'jj', 'lend'], [15, 'Noah', 'sz', 'lend'], [16, 'Jordan', 'jj', 'borrow'],

@@ -17,7 +17,7 @@ import Profile from './screens/Profile'
 import AddItem from './screens/AddItem'
 import Pickup from './screens/Pickup'
 
-// Tiny hash router: #/maya/home, #/maya/new?kind=projector, #/maya/waiting/<id>,
+// Tiny hash router: #/julia/home, #/julia/new?kind=projector, #/julia/waiting/<id>,
 // #/sam/inbox, #/sam/ask/<id>. Keeping state in the URL means a refresh, or a
 // link sent to a teammate, opens the same screen as the same person.
 function parseHash() {
@@ -175,7 +175,7 @@ function TabBar({ tab, go, framed, persona }) {
 }
 
 // The main cast for the demo paths. Everyone else in the seed data is an owner the matching can ask.
-const CAST = ['Maya', 'Jordan', 'Sam', 'Dana', 'Omar', 'Jun']
+const CAST = ['Julia', 'Jordan', 'Sam', 'Dana', 'Omar', 'Jun']
 
 function PersonaSelect({ persona, switchTo, className, triggerClassName }) {
   const cast = PERSONAS.filter((p) => CAST.includes(p.name) || p.id === persona.id)
@@ -265,7 +265,7 @@ function AboutPanel({ persona, switchTo, mode, compact, onReset }) {
       setResetState('done')
       setConfirming(false)
       onReset?.()
-      switchTo('Maya')
+      switchTo('Julia')
     } catch {
       setResetState('error')
     }
@@ -281,10 +281,10 @@ function AboutPanel({ persona, switchTo, mode, compact, onReset }) {
   }
 
   const steps = [
-    { text: <><b className="font-semibold text-foreground">As Maya,</b> ask for a projector. Change the time or budget and watch who fits.</>, action: ['Start as Maya', () => switchTo('Maya', 'new', { kind: 'projector' })] },
+    { text: <><b className="font-semibold text-foreground">As Julia,</b> ask for a projector. Change the time or budget and watch who fits.</>, action: ['Start as Julia', () => switchTo('Julia', 'new', { kind: 'projector' })] },
     { text: <>Send it. The 3 closest owners who are free are asked at once. If they all say no, the next closest are asked.</> },
     { text: <><b className="font-semibold text-foreground">As Sam,</b> say yes and offer a few pickup times.</>, action: ['Switch to Sam', () => switchTo('Sam', 'inbox')] },
-    { text: <><b className="font-semibold text-foreground">Back as Maya,</b> the offer is already there. Accept it.</>, action: ['Back to Maya', () => switchTo('Maya', 'home')] },
+    { text: <><b className="font-semibold text-foreground">Back as Julia,</b> the offer is already there. Accept it.</>, action: ['Back to Julia', () => switchTo('Julia', 'home')] },
   ]
   return (
     <div className={cn('flex flex-col', !compact && 'rounded-[28px] bg-card p-7')}>
@@ -342,7 +342,7 @@ function AboutPanel({ persona, switchTo, mode, compact, onReset }) {
           {!offline && (
             <div className="mt-4 rounded-2xl bg-secondary p-3">
               <p className="text-xs font-semibold text-foreground">Test on two phones</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">Open this link on the second phone to join the same test, say as Sam while you're Maya here.</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">Open this link on the second phone to join the same test, say as Sam while you're Julia here.</p>
               <Button size="sm" variant="outline" className="mt-2 h-8 gap-1.5 px-3 text-xs" onClick={copyLink}>
                 <Link2 className="size-3.5" /> {copied === 'done' ? 'Link copied' : 'Copy link'}
               </Button>

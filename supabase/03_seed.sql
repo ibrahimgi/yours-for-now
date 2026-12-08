@@ -7,7 +7,7 @@ insert into public.walk_minutes (from_building, to_building, minutes) values
   ('cl','cl',1), ('jj','jj',1), ('sz','sz',1), ('cl','sz',6), ('sz','cl',6), ('cl','jj',11), ('jj','cl',11), ('sz','jj',7), ('jj','sz',7);
 
 insert into public.people (id, first_name, building_id, role) values
-  ('aaaaaaaa-0000-4000-8000-000000000001','Maya','cl','borrow'),
+  ('aaaaaaaa-0000-4000-8000-000000000001','Julia','cl','borrow'),
   ('aaaaaaaa-0000-4000-8000-000000000002','Sam','cl','both'),
   ('aaaaaaaa-0000-4000-8000-000000000003','Dana','cl','lend'),
   ('aaaaaaaa-0000-4000-8000-000000000004','Leo','sz','lend'),
