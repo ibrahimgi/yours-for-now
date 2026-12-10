@@ -10,6 +10,16 @@
     <meta name="description" content="Yours for Now: borrow things from neighbors nearby. Working prototype for COMS W4170, Team 15." />
     <meta name="theme-color" content="#ebe6dc" />
     <title>Yours for Now</title>
+    <script>
+      // A page cached from the previous version can point at a script file that a new deploy removed,
+      // which would leave the screen blank. If that happens, wait a moment and reload once.
+      addEventListener('error', function (e) {
+        var t = e.target
+        if (!t || t.tagName !== 'SCRIPT' || !/\/assets\//.test(t.src || '')) return
+        try { if (sessionStorage.getItem('yfn-reloaded')) return; sessionStorage.setItem('yfn-reloaded', '1') } catch (_) { return }
+        setTimeout(function () { location.reload() }, 1200)
+      }, true)
+    </script>
   </head>
   <body>
     <a class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white" href="#main">Skip to the app</a>

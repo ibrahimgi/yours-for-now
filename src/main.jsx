@@ -8,6 +8,9 @@ import './index.css'
 import App from './App.jsx'
 import { liveDatabaseReachable, switchToOffline, wantsOffline } from './lib/supabase'
 
+// The app loaded, so a later stale page may reload again (see index.html).
+try { sessionStorage.removeItem('yfn-reloaded') } catch { /* storage blocked */ }
+
 const root = createRoot(document.getElementById('root'))
 
 function render(mode) {
