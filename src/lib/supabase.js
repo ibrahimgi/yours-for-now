@@ -41,9 +41,22 @@ export const SPACE = pickSpace()
 // A link that opens this same test on another phone or browser.
 export const shareLink = () => `${window.location.origin}${window.location.pathname}?space=${SPACE}`
 
-// Start over with a clean copy of the demo: a new space id, then reload.
+// Forget what this browser saved during the demo: each person's settings, pickup photos and which
+// notifications were seen. The space id and the offline copy are handled by their own resets.
+export function clearSaved() {
+  try {
+    Object.keys(localStorage)
+      .filter((k) => /^yfn-(prefs|photos|seen)-/.test(k))
+      .forEach((k) => localStorage.removeItem(k))
+  } catch { /* storage blocked */ }
+}
+
+// Start over with a clean copy of the demo: a new space id, nothing saved, and back to the first
+// screen (Julia's home), so it really feels like a fresh start.
 export function startOver() {
+  clearSaved()
   store.set(newSpace())
+  window.history.replaceState(null, '', window.location.pathname)
   window.location.reload()
 }
 

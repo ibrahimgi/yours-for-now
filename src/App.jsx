@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, ChevronDown, Database, HandHeart, Info, Link2, RotateCcw, Search, ShieldCheck, User, Users, X, Zap } from 'lucide-react'
 import { PERSONAS, BUILDINGS, byName, canBorrow, canLend, startScreen } from './lib/personas'
-import { rpc, supabase, SPACE, shareLink, startOver } from './lib/supabase'
+import { rpc, supabase, SPACE, shareLink, startOver, clearSaved } from './lib/supabase'
 import { cn } from './lib/utils'
 import { Button } from './components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from './components/ui/select'
@@ -262,10 +262,11 @@ function AboutPanel({ persona, switchTo, mode, compact, onReset }) {
     setResetState('saving')
     try {
       await rpc('demo_reset')
+      clearSaved()
       setResetState('done')
       setConfirming(false)
       onReset?.()
-      switchTo('Julia')
+      switchTo('Julia', 'home')
     } catch {
       setResetState('error')
     }
